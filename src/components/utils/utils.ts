@@ -32,7 +32,6 @@ export function applyFiltersAndSorting(movies: Movie[], {sortBy, minRating, sele
 }
 
 export function mapMovieToStore (response: Record<string, any>, genres: Genre[]) {
-    console.log('response: ', response, 'genres: ', genres);
     return response.map((movie: Record<string, any>) => ({
         id: movie.id,
         title: movie.title,
@@ -44,14 +43,3 @@ export function mapMovieToStore (response: Record<string, any>, genres: Genre[])
         })
     }));
 }
-/*
-return response.data.results.map((movie: Record<string, any>) => ({
-    id: movie.id,
-    title: movie.title,
-    posterPath: movie.poster_path,
-    releaseDate: movie.release_date ? movie.release_date.slice(0, 4) : '',
-    voteAverage: Number(movie.vote_average.toFixed(1)),
-    genre: genresList.find((genre) => {
-        return genre.id === movie.genre_ids[0];
-    })
-}));*/

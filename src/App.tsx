@@ -17,7 +17,7 @@ function App() {
     useEffect(() => {
         const loadData = async () => {
             await dispatch(fetchGenres());
-            await dispatch(fetchMovies());
+            await dispatch(fetchMovies({pageNum: 1, isLoadMore: false}));
         };
         loadData();
     }, [dispatch]);

@@ -9,11 +9,12 @@ export const AppHeader = () => {
     const dispatch = useAppDispatch();
     const handleSearch = (value: string) => {
         if (value.trim() === '') {
-            dispatch(fetchMovies());
+            dispatch(fetchMovies({pageNum: 1, isLoadMore: false}));
         } else {
             dispatch(searchMovies(value));
         }
     };
+
     return (
         <>
             <Header className="bg-slate-900 border-b border-slate-800 px-8 sticky top-0 z-50">

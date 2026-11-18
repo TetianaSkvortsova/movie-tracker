@@ -19,7 +19,6 @@ export const TrailerModal = ({ movieId, visible, onClose }: TrailerModalProps) =
             setLoading(true);
             try {
                 const { data } = await tmdbApi.get(`/movie/${movieId}/videos`);
-console.log(data.results);``
                 const trailer = data.results.find(
                     (vid: {site:string, type: string}) => vid.site === "YouTube" && vid.type === "Trailer"
                 ) || data.results.find((vid: {site:string}) => vid.site === "YouTube");

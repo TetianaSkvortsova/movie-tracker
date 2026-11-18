@@ -27,7 +27,6 @@ export const fetchWeeklyTrends = createAsyncThunk(
     'bannerMovies/fetchWeeklyTrends',
     async () => {
         const weeklyTrends = await tmdbApi.get('/trending/movie/week');
-        // console.log(weeklyTrends);
         return weeklyTrends.data.results.map((movie: Record<string, any>) => ({
             id: movie.id,
             title: movie.title,
@@ -52,7 +51,7 @@ const bannerMoviesSlice = createSlice({
             })
             .addCase(fetchWeeklyTrends.fulfilled, (state, action) => {
                 state.loading = false;
-                state.bannerMovies = action.payload; // Зберігаємо у правильне поле
+                state.bannerMovies = action.payload;
             })
             .addCase(fetchWeeklyTrends.rejected, (state, action) => {
                 state.loading = false;

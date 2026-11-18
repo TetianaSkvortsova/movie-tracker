@@ -22,6 +22,7 @@ export interface MoviesState {
     searchQuery: string;
     searchMovieLoading: boolean;
     searchMovieError: string | null;
+    page: number;
 }
 
 const initialState: MoviesState = {
@@ -34,14 +35,19 @@ const initialState: MoviesState = {
     searchQuery: '',
     searchMovieLoading: false,
     searchMovieError: null,
+    page: 1,
 }
-
 export const fetchMovies = createAsyncThunk(
     'movies/fetchMovies',
-    async (_, thunkAPI) => {
-        const response = await tmdbApi.get('/trending/movie/day');
-        const state = thunkAPI.getState() as { genres: GenreState };
-        const genresList = state.genres.genres;
+    async ({pageNum, isLoadMore}: { pageNum: number; isLoadMore: boolean }, {getState}) => {
+        const response = await tmdbApi.get('/discover/movie', {
+            params: {
+                sort_by: 'vote_average.desc',
+                page: pageNum,
+            }
+        });
+        const genresState = getState() as { genres: GenreState };
+        const genresList = genresState.genres.genres;
         return mapMovieToStore(response.data.results, genresList);
     })
 
@@ -60,10 +66,8 @@ export const searchMovies = createAsyncThunk(
         });
         const state = getState() as { genres: GenreState };
         const genresList = state.genres.genres;
-        console.log(response, state);
         return mapMovieToStore(response.data.results, genresList);
-    }
-);
+    });
 
 const moviesSlice = createSlice({
     name: 'movies',
@@ -95,8 +99,12 @@ const moviesSlice = createSlice({
                 state.error = action.error.message || 'Помилка завантаження';
             })
             .addCase(fetchMovies.fulfilled, (state, action) => {
-                state.movies = action.payload;
                 state.loading = false;
+                state.page = action.meta.arg.pageNum;
+
+                state.movies = action.meta.arg.isLoadMore
+                    ? state.movies = [...state.movies, ...action.payload]
+                    : action.payload;
             })
             .addCase(searchMovies.pending, (state) => {
                 state.searchMovieLoading = true;
@@ -116,6 +124,6 @@ export const {
     setSortBy,
     setGenreFilter,
     setMinRatingFilter,
-    resetFilters
+    resetFilters,
 } = moviesSlice.actions;
 export default moviesSlice.reducer;

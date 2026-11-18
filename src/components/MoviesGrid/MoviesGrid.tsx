@@ -1,12 +1,15 @@
-import {Col, Row, Typography, Tooltip, Button, Tag} from "antd";
+import {Col, Row, Typography, Tooltip, Button, Tag, Pagination} from "antd";
 import {Film, Heart, Bookmark, Play, Star, Check} from "lucide-react";
-import { useAppSelector} from "../../store/hooks.ts";
-import { useState} from "react";
+import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
+import {useState} from "react";
 import {TrailerModal} from "../TrailerModal/TrailerModal.tsx";
 import {applyFiltersAndSorting} from "../utils/utils.ts";
+import {fetchMovies} from "../../store/moviesSlice.ts";
+
 const {Title} = Typography;
 
 export const MoviesGrid = () => {
+    const dispatch = useAppDispatch();
     const IMG_BASE_URL = 'https://image.tmdb.org/t/p/w500';
     const movies = useAppSelector((state) => {
         return applyFiltersAndSorting(state.movies?.movies, {
@@ -15,15 +18,18 @@ export const MoviesGrid = () => {
             minRating: state.movies?.minRating || 0,
         });
     });
-    const { loading, error } = useAppSelector((state) => state.movies);
+    const {loading, error, page} = useAppSelector((state) => state.movies);
     const [selectedMovieId, setSelectedMovieId] = useState<number | null>(null);
     const [isTrailerOpen, setIsTrailerOpen] = useState<boolean>(false);
     const handleOpenTrailer = (movieId: number) => {
         setSelectedMovieId(movieId);
         setIsTrailerOpen(true);
     };
+    const handleSetPage = ({ pageNum, isLoadMore }: { pageNum: number; isLoadMore: boolean }) => {
+        dispatch(fetchMovies({pageNum, isLoadMore}));
+    };
 
-    if (loading) {
+    if (loading && !movies.length) {
         return <div className="text-center py-10">Завантаження фільмів... ⏳</div>;
     }
 
@@ -39,7 +45,7 @@ export const MoviesGrid = () => {
             <div className="flex items-center justify-between mb-4">
                 <Title level={4} className="!text-white !m-0 flex items-center gap-2">
                     <Film className="w-5 h-5 text-red-500"/>
-                    <span>Каталог фільмів ({10})</span>
+                    <span>Каталог фільмів ({movies.length})</span>
                 </Title>
             </div>
 
@@ -116,10 +122,12 @@ export const MoviesGrid = () => {
                                             <span className="truncate max-w-[80px]">{movie.genre?.name}</span>
                                         </div>
                                     </div>
-                                    <div className="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                                    <div
+                                        className="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between">
                                         {isWatchedItem ? (
-                                            <Tag color="green" className="text-[10px] m-0 border-none flex items-center gap-1">
-                                                <Check className="w-3 h-3" /> Переглянуто
+                                            <Tag color="green"
+                                                 className="text-[10px] m-0 border-none flex items-center gap-1">
+                                                <Check className="w-3 h-3"/> Переглянуто
                                             </Tag>
                                         ) : isWatchlisted ? (
                                             <Tag color="blue" className="text-[10px] m-0 border-none">
@@ -130,7 +138,8 @@ export const MoviesGrid = () => {
                                         )}
 
                                         {movie.voteAverage && (
-                                            <span className="text-xs text-amber-400 font-bold flex items-center gap-0.5">
+                                            <span
+                                                className="text-xs text-amber-400 font-bold flex items-center gap-0.5">
                                     ★ {movie.voteAverage}/10
                                   </span>
                                         )}
@@ -141,6 +150,19 @@ export const MoviesGrid = () => {
                     )
                 })}
             </Row>
+            <div className="flex flex-col justify-center items-center mt-8">
+                <Button onClick={() => handleSetPage({pageNum: page+1, isLoadMore: true})}>Показати ще</Button>
+                <div className="mt-8 flex justify-center">
+                    <Pagination
+                        current={page}
+                        onChange={(pageNum) => handleSetPage({pageNum, isLoadMore: false})}
+                        total={400}
+                        pageSize={20}
+                        showSizeChanger={false}
+                    />
+                </div>
+            </div>
+
             <TrailerModal
                 movieId={selectedMovieId}
                 visible={isTrailerOpen}
