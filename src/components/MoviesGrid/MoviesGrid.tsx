@@ -4,7 +4,7 @@ import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 import {useState} from "react";
 import {TrailerModal} from "../TrailerModal/TrailerModal.tsx";
 import {applyFiltersAndSorting} from "../utils/utils.ts";
-import {fetchMovies} from "../../store/moviesSlice.ts";
+import {fetchMovies, searchMovies} from "../../store/moviesSlice.ts";
 
 const {Title} = Typography;
 
@@ -18,7 +18,7 @@ export const MoviesGrid = () => {
             minRating: state.movies?.minRating || 0,
         });
     });
-    const {loading, error, page} = useAppSelector((state) => state.movies);
+    const {loading, error, page, totalResults, searchQuery} = useAppSelector((state) => state.movies);
     const [selectedMovieId, setSelectedMovieId] = useState<number | null>(null);
     const [isTrailerOpen, setIsTrailerOpen] = useState<boolean>(false);
     const handleOpenTrailer = (movieId: number) => {
@@ -26,7 +26,11 @@ export const MoviesGrid = () => {
         setIsTrailerOpen(true);
     };
     const handleSetPage = ({ pageNum, isLoadMore }: { pageNum: number; isLoadMore: boolean }) => {
-        dispatch(fetchMovies({pageNum, isLoadMore}));
+        if(searchQuery === '') {
+            dispatch(fetchMovies({pageNum, isLoadMore}));
+        } else {
+            dispatch(searchMovies({searchQuery, pageNum, isLoadMore}));
+        }
     };
 
     if (loading && !movies.length) {
@@ -45,7 +49,7 @@ export const MoviesGrid = () => {
             <div className="flex items-center justify-between mb-4">
                 <Title level={4} className="!text-white !m-0 flex items-center gap-2">
                     <Film className="w-5 h-5 text-red-500"/>
-                    <span>Каталог фільмів ({movies.length})</span>
+                    <span>Каталог фільмів ({totalResults})</span>
                 </Title>
             </div>
 
@@ -156,7 +160,7 @@ export const MoviesGrid = () => {
                     <Pagination
                         current={page}
                         onChange={(pageNum) => handleSetPage({pageNum, isLoadMore: false})}
-                        total={400}
+                        total={totalResults}
                         pageSize={20}
                         showSizeChanger={false}
                     />

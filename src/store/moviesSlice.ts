@@ -23,6 +23,7 @@ export interface MoviesState {
     searchMovieLoading: boolean;
     searchMovieError: string | null;
     page: number;
+    totalResults: number;
 }
 
 const initialState: MoviesState = {
@@ -36,10 +37,11 @@ const initialState: MoviesState = {
     searchMovieLoading: false,
     searchMovieError: null,
     page: 1,
+    totalResults: 0,
 }
 export const fetchMovies = createAsyncThunk(
     'movies/fetchMovies',
-    async ({pageNum, isLoadMore}: { pageNum: number; isLoadMore: boolean }, {getState}) => {
+    async ({ pageNum }: { pageNum: number; isLoadMore?: boolean }, {getState}) => {
         const response = await tmdbApi.get('/discover/movie', {
             params: {
                 sort_by: 'vote_average.desc',
@@ -48,31 +50,40 @@ export const fetchMovies = createAsyncThunk(
         });
         const genresState = getState() as { genres: GenreState };
         const genresList = genresState.genres.genres;
-        return mapMovieToStore(response.data.results, genresList);
+        return {
+            movies: mapMovieToStore(response.data.results, genresList),
+            totalResults: response.data.total_results,
+        }
     })
 
 export const searchMovies = createAsyncThunk(
     'movies/searchMovies',
-    async (query: string, {getState}) => {
-        if (!query.trim()) {
-            return [];
+    async ({ pageNum, searchQuery }: { pageNum: number; isLoadMore?: boolean, searchQuery: string }, {getState}) => {
+        if (!searchQuery.trim()) {
+            return {movies: [], totalResults: 0};
         }
 
         const response = await tmdbApi.get('/search/movie', {
             params: {
-                query: query,
-                language: 'uk-UA',
+                query: searchQuery,
+                page: pageNum,
             },
         });
         const state = getState() as { genres: GenreState };
         const genresList = state.genres.genres;
-        return mapMovieToStore(response.data.results, genresList);
+        return {
+            movies: mapMovieToStore(response.data.results, genresList),
+            totalResults: response.data.total_results,
+        }
     });
 
 const moviesSlice = createSlice({
     name: 'movies',
     initialState,
     reducers: {
+        setSearchQuery: (state, action) => {
+            state.searchQuery = action.payload;
+        },
         setGenreFilter: (state, action) => {
             state.selectedGenres = action.payload;
         },
@@ -101,10 +112,10 @@ const moviesSlice = createSlice({
             .addCase(fetchMovies.fulfilled, (state, action) => {
                 state.loading = false;
                 state.page = action.meta.arg.pageNum;
-
+                state.totalResults = action.payload.totalResults;
                 state.movies = action.meta.arg.isLoadMore
-                    ? state.movies = [...state.movies, ...action.payload]
-                    : action.payload;
+                    ? state.movies = [...state.movies, ...action.payload.movies]
+                    : action.payload.movies;
             })
             .addCase(searchMovies.pending, (state) => {
                 state.searchMovieLoading = true;
@@ -115,12 +126,17 @@ const moviesSlice = createSlice({
                 state.searchMovieError = action.error.message || 'Помилка завантаження';
             })
             .addCase(searchMovies.fulfilled, (state, action) => {
-                state.movies = action.payload;
+                state.totalResults = action.payload.totalResults;
+                state.page = action.meta.arg.pageNum;
+                state.movies = action.meta.arg.isLoadMore
+                    ? [...state.movies, ...action.payload.movies]
+                    : action.payload.movies;
                 state.searchMovieLoading = false;
             })
     }
 })
 export const {
+    setSearchQuery,
     setSortBy,
     setGenreFilter,
     setMinRatingFilter,

@@ -40,6 +40,6 @@ export function mapMovieToStore (response: Record<string, any>, genres: Genre[])
         voteAverage: Number(movie.vote_average.toFixed(1)),
         genre: genres.find((genre) => {
             return genre.id === movie.genre_ids[0];
-        })
+        }),
     }));
 }

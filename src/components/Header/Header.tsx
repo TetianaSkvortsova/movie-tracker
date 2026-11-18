@@ -1,7 +1,7 @@
 import {Input, Layout, Menu} from "antd";
 import {SearchOutlined} from "@ant-design/icons";
 import {useAppDispatch} from "../../store/hooks.ts";
-import {fetchMovies, searchMovies} from "../../store/moviesSlice.ts";
+import {fetchMovies, searchMovies, setSearchQuery} from "../../store/moviesSlice.ts";
 
 const {Header} = Layout;
 
@@ -9,9 +9,11 @@ export const AppHeader = () => {
     const dispatch = useAppDispatch();
     const handleSearch = (value: string) => {
         if (value.trim() === '') {
+            dispatch(setSearchQuery(''));
             dispatch(fetchMovies({pageNum: 1, isLoadMore: false}));
         } else {
-            dispatch(searchMovies(value));
+            dispatch(setSearchQuery(value));
+            dispatch(searchMovies({pageNum: 1, searchQuery: value}));
         }
     };
 
