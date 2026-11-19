@@ -5,6 +5,8 @@ import {useState} from "react";
 import {TrailerModal} from "../TrailerModal/TrailerModal.tsx";
 import {applyFiltersAndSorting} from "../utils/utils.ts";
 import {fetchMovies, searchMovies} from "../../store/moviesSlice.ts";
+import {fetchMovieDetails, setIsOpen, setMovieId} from "../../store/detailsSlice.ts";
+import {fetchActors} from "../../store/actorsSlice.ts";
 
 const {Title} = Typography;
 
@@ -25,13 +27,20 @@ export const MoviesGrid = () => {
         setSelectedMovieId(movieId);
         setIsTrailerOpen(true);
     };
-    const handleSetPage = ({ pageNum, isLoadMore }: { pageNum: number; isLoadMore: boolean }) => {
-        if(searchQuery === '') {
+    const handleSetPage = ({pageNum, isLoadMore}: { pageNum: number; isLoadMore: boolean }) => {
+        if (searchQuery === '') {
             dispatch(fetchMovies({pageNum, isLoadMore}));
         } else {
             dispatch(searchMovies({searchQuery, pageNum, isLoadMore}));
         }
     };
+
+    const handleDetails = ({isOpen, movieId}: { isOpen: boolean, movieId: number }) => {
+        dispatch(setIsOpen(isOpen));
+        dispatch(setMovieId(movieId));
+        dispatch(fetchActors());
+        dispatch(fetchMovieDetails());
+    }
 
     if (loading && !movies.length) {
         return <div className="text-center py-10">Завантаження фільмів... ⏳</div>;
@@ -62,10 +71,9 @@ export const MoviesGrid = () => {
                     return (
                         <Col key={movie.id} xs={12} sm={8} md={6} lg={4}>
                             <div
-                                /*onClick={() => {
-                                    setSelectedMovie(movie);
-                                    setIsDetailOpen(true);
-                                }}*/
+                                onClick={() => {
+                                    handleDetails({isOpen: true, movieId: movie.id});
+                                }}
                                 className="group relative bg-[#1e293b] rounded-xl overflow-hidden border border-slate-800 hover:border-slate-700 transition duration-300 cursor-pointer flex flex-col h-full shadow-lg hover:shadow-2xl hover:-translate-y-1"
                             >
                                 <div className="relative aspect-[2/3] overflow-hidden bg-slate-800">
@@ -102,17 +110,20 @@ export const MoviesGrid = () => {
                                                 block
                                                 size="small"
                                                 icon={<Play className="w-3.5 h-3.5 fill-current"/>}
-                                                onClick={() => handleOpenTrailer(movie.id)}
-                                                className="bg-red-600 hover:bg-red-700 text-xs font-semibold rounded-lg"
-                                            >
-                                                Трейлер
-                                            </Button>
-                                        </div>
-                                    </div>
-                                    <div className="absolute top-2 left-2 z-0">
-                                        <span
-                                            className="bg-black/70 backdrop-blur-md text-amber-400 text-xs font-bold px-2 py-1 rounded-md flex items-center gap-1">
-                                          <Star className="w-3 h-3 fill-amber-400 text-amber-400"/> {movie.voteAverage}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleOpenTrailer(movie.id);
+                                                }}
+                                                    className="bg-red-600 hover:bg-red-700 text-xs font-semibold rounded-lg"
+                                                    >
+                                                    Трейлер
+                                                    </Button>
+                                                    </div>
+                                                    </div>
+                                                    <div className="absolute top-2 left-2 z-0">
+                                                    <span
+                                                    className="bg-black/70 backdrop-blur-md text-amber-400 text-xs font-bold px-2 py-1 rounded-md flex items-center gap-1">
+                                                    <Star className="w-3 h-3 fill-amber-400 text-amber-400"/> {movie.voteAverage}
                                         </span>
                                     </div>
                                 </div>
@@ -155,7 +166,7 @@ export const MoviesGrid = () => {
                 })}
             </Row>
             <div className="flex flex-col justify-center items-center mt-8">
-                <Button onClick={() => handleSetPage({pageNum: page+1, isLoadMore: true})}>Показати ще</Button>
+                <Button onClick={() => handleSetPage({pageNum: page + 1, isLoadMore: true})}>Показати ще</Button>
                 <div className="mt-8 flex justify-center">
                     <Pagination
                         current={page}

@@ -8,6 +8,7 @@ import {useEffect} from "react";
 import {useAppDispatch} from "./store/hooks.ts";
 import {fetchMovies} from "./store/moviesSlice.ts";
 import {fetchGenres} from "./store/genresSlice.ts";
+import {MovieDetails} from "./components/MovieDetails/MovieDetails.tsx";
 
 const {Content} = Layout;
 
@@ -32,6 +33,7 @@ function App() {
                     <FilterPanel/>
                     <MoviesGrid/>
                 </Content>
+                <MovieDetails />
             </Layout>
         </>
     )

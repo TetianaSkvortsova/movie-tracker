@@ -1,5 +1,5 @@
-import type { Movie, MoviesState} from "../../store/moviesSlice.ts";
-import type { Genre} from "../../store/genresSlice.ts";
+import type {Movie, MoviesState} from "../../store/moviesSlice.ts";
+import type {Genre} from "../../store/genresSlice.ts";
 
 export type SortBy = 'voteAverage' | 'releaseDate' | 'title';
 export type FilterAndSortOptions = Pick<MoviesState, 'sortBy' | 'selectedGenres' | 'minRating'>;
@@ -31,7 +31,7 @@ export function applyFiltersAndSorting(movies: Movie[], {sortBy, minRating, sele
     });
 }
 
-export function mapMovieToStore (response: Record<string, any>, genres: Genre[]) {
+export function mapMovieToStore(response: Record<string, any>, genres: Genre[]) {
     return response.map((movie: Record<string, any>) => ({
         id: movie.id,
         title: movie.title,
@@ -42,4 +42,18 @@ export function mapMovieToStore (response: Record<string, any>, genres: Genre[])
             return genre.id === movie.genre_ids[0];
         }),
     }));
+}
+
+export function mapDetailsToStore(response: Record<string, any>) {
+    return {
+        posterPath: response.poster_path,
+        title: response.title,
+        backdropPath: response.backdrop_path,
+        genres: response.genres.map((genre: Record<string, any>) => genre.name),
+        originalTitle: response.original_title,
+        voteAverage: response.vote_average,
+        releaseDate: response.release_date ? response.release_date.slice(0, 4) : '',
+        runtime: response.runtime,
+        overview: response.overview,
+    };
 }

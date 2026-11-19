@@ -2,11 +2,15 @@ import {combineReducers, configureStore} from "@reduxjs/toolkit";
 import moviesReducer from './moviesSlice.ts';
 import bannerReducer from './bannerSlice';
 import genresReducer from './genresSlice';
+import detailsReducer from './detailsSlice';
+import actorsReducer from './actorsSlice';
 
 const rootReducer = combineReducers({
     movies: moviesReducer,
     banner: bannerReducer,
     genres: genresReducer,
+    details: detailsReducer,
+    actors: actorsReducer,
 })
 
 export const store = configureStore({
