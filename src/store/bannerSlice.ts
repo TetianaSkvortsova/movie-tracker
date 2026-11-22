@@ -1,21 +1,7 @@
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import {tmdbApi} from "../api/tmbd.ts";
-
-export interface BannerMovie {
-    id: number;
-    title: string;
-    overview: string;
-    posterPath: string;
-    backdropPath: string;
-    releaseDate: string;
-    voteAverage: number;
-}
-
-interface BannerState {
-    bannerMovies: BannerMovie[];
-    loading: boolean;
-    error: string | null;
-}
+import type {BannerState} from "../types/banner.types.ts";
+import {mapBannerMoviesToStore} from "../components/utils/utils.ts";
 
 const initialBannerState: BannerState = {
     bannerMovies: [],
@@ -27,15 +13,7 @@ export const fetchWeeklyTrends = createAsyncThunk(
     'bannerMovies/fetchWeeklyTrends',
     async () => {
         const weeklyTrends = await tmdbApi.get('/trending/movie/week');
-        return weeklyTrends.data.results.map((movie: Record<string, any>) => ({
-            id: movie.id,
-            title: movie.title,
-            overview: movie.overview,
-            posterPath: movie.poster_path,
-            backdropPath: movie.backdrop_path,
-            releaseDate: movie.release_date ? movie.release_date.slice(0, 4) : '',
-            voteAverage: Number(movie.vote_average.toFixed(1)),
-        }));
+        return mapBannerMoviesToStore(weeklyTrends.data.results);
     }
 );
 

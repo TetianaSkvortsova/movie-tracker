@@ -1,5 +1,5 @@
-import type {Movie, MoviesState} from "../../store/moviesSlice.ts";
-import type {Genre} from "../../store/genresSlice.ts";
+import type {Movie, MoviesState} from "../../types/movie.types.ts";
+import type {Genre} from "../../types/genre.types.ts";
 
 export type SortBy = 'voteAverage' | 'releaseDate' | 'title';
 export type FilterAndSortOptions = Pick<MoviesState, 'sortBy' | 'selectedGenres' | 'minRating'>;
@@ -31,17 +31,29 @@ export function applyFiltersAndSorting(movies: Movie[], {sortBy, minRating, sele
     });
 }
 
-export function mapMovieToStore(response: Record<string, any>, genres: Genre[]) {
-    return response.map((movie: Record<string, any>) => ({
+function formatBaseMovie(movie: Record<string, any>) {
+    return {
         id: movie.id,
         title: movie.title,
         posterPath: movie.poster_path,
         releaseDate: movie.release_date ? movie.release_date.slice(0, 4) : '',
-        voteAverage: Number(movie.vote_average.toFixed(1)),
-        genre: genres.find((genre) => {
-            return genre.id === movie.genre_ids[0];
-        }),
+        voteAverage: movie.vote_average ? Number(movie.vote_average.toFixed(1)) : 0,
+    };
+}
+
+export function mapMovieToStore(response: Record<string, any>[], genres: Genre[]) {
+    return response.map((movie) => ({
+        ...formatBaseMovie(movie),
+        genre: genres.find((genre) => genre.id === movie.genre_ids?.[0]) || { id: 0, name: 'Інше' },
     }));
+}
+
+export function mapBannerMoviesToStore(response: Record<string, any>[]) {
+    return response.map((movie) => ({
+        ...formatBaseMovie(movie),
+        overview: movie.overview,
+        backdropPath: movie.backdrop_path,
+    }))
 }
 
 export function mapDetailsToStore(response: Record<string, any>) {
@@ -57,3 +69,4 @@ export function mapDetailsToStore(response: Record<string, any>) {
         overview: response.overview,
     };
 }
+

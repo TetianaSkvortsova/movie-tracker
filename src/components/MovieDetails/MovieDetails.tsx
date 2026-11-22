@@ -1,4 +1,4 @@
-import {Button, Drawer, Rate, Tag, Typography, Input} from "antd";
+import {Button, Drawer, Rate, Tag, Typography, Input, Avatar} from "antd";
 import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 import {setIsOpen, setMovieId} from "../../store/detailsSlice.ts";
 import {Calendar, Clock, Star, Bookmark, Check, Heart, MessageSquare} from "lucide-react";
@@ -7,6 +7,9 @@ const {Text} = Typography;
 
 export const MovieDetails = () => {
     const dispatch = useAppDispatch();
+    const cast = useAppSelector((state) => {
+        return state.actors.actors;
+    });
     const isOpen = useAppSelector((state) => {
         return state.details.isOpen;
     });
@@ -67,8 +70,10 @@ export const MovieDetails = () => {
                                         <span className="flex items-center gap-1">
                                             <Calendar className="w-3.5 h-3.5"/> {selectedMovie.releaseDate}
                                         </span>
-                                        <span className="flex items-center gap-1"><Clock
-                                            className="w-3.5 h-3.5"/> {selectedMovie.runtime}</span>
+                                        <span className="flex items-center gap-1">
+                                            <Clock className="w-3.5 h-3.5"/>
+                                            {selectedMovie.runtime} хв
+                                        </span>
                                     </div>
                                 </div>
                             </div>
@@ -92,7 +97,7 @@ export const MovieDetails = () => {
                                 <Button
                                     // type={favorites.includes(selectedMovie.id) ? "primary" : "default"}
                                     danger
-                                    icon={<Heart className="w-4 h-4" />}
+                                    icon={<Heart className="w-4 h-4"/>}
                                     // onClick={(e) => toggleFavorite(selectedMovie.id, e)}
                                     className="rounded-lg text-xs"
                                 >
@@ -100,47 +105,50 @@ export const MovieDetails = () => {
                                 </Button>
                             </div>
                             <div className="space-y-2">
-                                <h4 className="text-sm font-bold text-slate-300 uppercase tracking-wider">Опис сюжету</h4>
+                                <h4 className="text-sm font-bold text-slate-300 uppercase tracking-wider">Опис
+                                    сюжету</h4>
                                 <p className="text-slate-300 text-sm leading-relaxed">{selectedMovie.overview}</p>
                             </div>
                             <div className="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-3">
                                 <div className="flex items-center justify-between">
                                     <span className="text-xs font-bold text-amber-400 flex items-center gap-1">
-                                        <MessageSquare className="w-4 h-4" /> Ваша персональна нотатка & оцінка
+                                        <MessageSquare className="w-4 h-4"/> Ваша персональна нотатка & оцінка
                                     </span>
                                 </div>
-                            </div>
-                            <div>
-                                <Text className="text-xs text-slate-400 block mb-1">Ваша оцінка:</Text>
-                                <Rate
-                                    // value={userRatings[selectedMovie.id] || 0}
-                                    // onChange={(val) => handleRatingChange(selectedMovie.id, val)}
+
+                                <div>
+                                    <Text className="text-xs text-slate-400 block mb-1">Ваша оцінка:</Text>
+                                    <Rate
+                                        // value={userRatings[selectedMovie.id] || 0}
+                                        // onChange={(val) => handleRatingChange(selectedMovie.id, val)}
+                                    />
+                                </div>
+                                <Input.TextArea
+                                    rows={3}
+                                    placeholder="Залиште власну нотатку про цей фільм (збережеться в localStorage)..."
+                                    // defaultValue={userNotes[selectedMovie.id] || ''}
+                                    // onBlur={(e) => handleNoteSave(selectedMovie.id, e.target.value)}
+                                    className="bg-slate-900 border-slate-700 text-xs text-white placeholder-slate-500 rounded-lg"
                                 />
                             </div>
-                            <Input.TextArea
-                                rows={3}
-                                placeholder="Залиште власну нотатку про цей фільм (збережеться в localStorage)..."
-                                // defaultValue={userNotes[selectedMovie.id] || ''}
-                                // onBlur={(e) => handleNoteSave(selectedMovie.id, e.target.value)}
-                                className="bg-slate-900 border-slate-700 text-xs text-white placeholder-slate-500 rounded-lg"
-                            />
-                        </div>
-                        <div className="space-y-3">
-                            <h4 className="text-sm font-bold text-slate-300 uppercase tracking-wider">Акторський склад</h4>
-                            <div className="grid grid-cols-2 gap-3">
-                                {/*{selectedMovie.cast.map(actor => (*/}
-                                    <div
-                                        // key={actor.id}
-                                        // onClick={() => setSelectedActor(actor)}
-                                        className="flex items-center gap-3 p-2 rounded-lg bg-slate-800/40 border border-slate-800 hover:bg-slate-800 transition cursor-pointer"
-                                    >
-                                        {/*<Avatar src={actor.avatar} size={40} />*/}
-                                        <div className="overflow-hidden">
-                                            {/*<p className="text-xs font-bold text-white truncate">{actor.name}</p>*/}
-                                            {/*<p className="text-[11px] text-slate-400 truncate">{actor.role}</p>*/}
+                            <div className="space-y-3">
+                                <h4 className="text-sm font-bold text-slate-300 uppercase tracking-wider">Акторський
+                                    склад</h4>
+                                <div className="grid grid-cols-2 gap-3">
+                                    {cast.map(actor => (
+                                        <div
+                                            key={actor.id}
+                                            // onClick={() => setSelectedActor(actor)}
+                                            className="flex items-center gap-3 p-2 rounded-lg bg-slate-800/40 border border-slate-800 hover:bg-slate-800 transition cursor-pointer"
+                                        >
+                                            <Avatar src={actor.avatarPath} size={40}/>
+                                            <div className="overflow-hidden">
+                                                <p className="text-xs font-bold text-white truncate">{actor.name}</p>
+                                                <p className="text-[11px] text-slate-400 truncate">{actor.character}</p>
+                                            </div>
                                         </div>
-                                    </div>
-                                {/*))}*/}
+                                    ))}
+                                </div>
                             </div>
                         </div>
                     </div>

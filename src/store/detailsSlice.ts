@@ -1,27 +1,7 @@
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import {tmdbApi} from "../api/tmbd.ts";
 import {mapDetailsToStore} from "../components/utils/utils.ts";
-// import type {Genre} from "./genresSlice.ts";
-// import type {GenreState} from "./genresSlice.ts";
-// import {mapMovieToStore} from "../components/utils/utils.ts";
-
-export type DetailsState = {
-    posterPath: string | null;
-    title: string;
-    backdropPath: string;
-    genres: string[];
-    originalTitle: string;
-    voteAverage: number;
-    releaseDate: string;
-    runtime: number;
-    overview: string;
-}
-
-export interface MovieDetails {
-    isOpen: boolean;
-    movieId: number | null;
-    details: DetailsState | null;
-}
+import type {MovieDetails} from "../types/detail.types.ts";
 
 const initialState: MovieDetails = {
     isOpen: false,
@@ -55,7 +35,6 @@ const detailsSlice = createSlice({
         builder
             .addCase(fetchMovieDetails.fulfilled, (state, action) => {
                 state.details = action.payload;
-                // console.log(action.payload);
             })
     }
 })
@@ -65,41 +44,3 @@ export const {
     setMovieId,
 } = detailsSlice.actions;
 export default detailsSlice.reducer;
-/*
-import type {Genre} from "./genresSlice.ts";
-import type {MoviesState} from "./moviesSlice.ts";
-
-
-export interface MovieDetails {
-    id: number;
-    title: string;
-    posterPath: string;
-    releaseDate: string;
-    voteAverage: number;
-    genre: Genre[];
-    originalTitle: string;
-    runtime: number;
-    overview: string;
-    actors: string[];
-    avatarPath: string;
-    name: string[];
-    role: string;
-}
-
-const initialState: MovieDetails = {
-    id: 0,
-    title: '',
-    posterPath: '',
-    releaseDate: '',
-    voteAverage: 0,
-    genre: [],
-    originalTitle: '',
-    runtime: 0,
-    overview: '',
-    actors: [],
-    avatarPath: '',
-    name: [],
-    role: ''
-}
-
-export default detailsSlice.reducer;*/

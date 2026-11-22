@@ -5,7 +5,7 @@ import {ConfigProvider, theme} from "antd";
 import {APP_COLORS} from "./theme/colors.ts";
 import {Provider} from "react-redux";
 import {store} from "./store/store.ts";
-import {BrowserRouter} from "react-router-dom";
+import {BrowserRouter} from "react-router";
 
 createRoot(document.getElementById('root')!).render(
     <ConfigProvider
@@ -23,7 +23,7 @@ createRoot(document.getElementById('root')!).render(
         }}
     >
         <Provider store={store}>
-            <BrowserRouter>
+            <BrowserRouter basename={'/TetianaSkvortsova/'}>
                 <App/>
             </BrowserRouter>
         </Provider>

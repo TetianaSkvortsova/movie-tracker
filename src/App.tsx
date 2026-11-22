@@ -1,16 +1,14 @@
 import './App.css';
 import {Layout} from 'antd';
 import {AppHeader} from "./components/Header/Header.tsx";
-import {Banner} from "./components/Banner/Banner.tsx";
-import {FilterPanel} from "./components/FilterPanel/FilterPanel.tsx";
-import {MoviesGrid} from "./components/MoviesGrid/MoviesGrid.tsx";
 import {useEffect} from "react";
 import {useAppDispatch} from "./store/hooks.ts";
 import {fetchMovies} from "./store/moviesSlice.ts";
 import {fetchGenres} from "./store/genresSlice.ts";
 import {MovieDetails} from "./components/MovieDetails/MovieDetails.tsx";
-
-const {Content} = Layout;
+import {Routes, Route} from "react-router";
+import {CatalogPage} from "./pages/CatalogPage/CatalogPage.tsx";
+import {MyListsPage} from "./pages/MyLists/MyListsPage.tsx";
 
 function App() {
     const dispatch = useAppDispatch();
@@ -23,17 +21,15 @@ function App() {
         loadData();
     }, [dispatch]);
 
-
     return (
         <>
             <Layout className="min-h-screen bg-slate-950">
                 <AppHeader/>
-                <Content className="p-4 md:p-8 max-w-7xl mx-auto w-full">
-                    <Banner/>
-                    <FilterPanel/>
-                    <MoviesGrid/>
-                </Content>
-                <MovieDetails />
+                <Routes>
+                    <Route path="/" element={<CatalogPage />} />
+                    <Route path="/my-lists" element={<MyListsPage />} />
+                </Routes>
+                <MovieDetails/>
             </Layout>
         </>
     )

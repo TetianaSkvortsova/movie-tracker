@@ -79,6 +79,7 @@ export const Banner = () => {
                     </div>
                 ))}
             </Carousel>
+
             <TrailerModal
                 movieId={selectedMovieId}
                 visible={isTrailerOpen}

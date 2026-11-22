@@ -1,30 +1,8 @@
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import {tmdbApi} from "../api/tmbd.ts";
-import type {Genre, GenreState} from "./genresSlice.ts";
-import {mapMovieToStore, type SortBy} from "../components/utils/utils.ts";
-
-export interface Movie {
-    id: number;
-    title: string;
-    posterPath: string;
-    releaseDate: string;
-    voteAverage: number;
-    genre: Genre;
-}
-
-export interface MoviesState {
-    movies: Movie[];
-    sortBy: SortBy;
-    loading: boolean;
-    error: string | null;
-    selectedGenres: string[];
-    minRating: number;
-    searchQuery: string;
-    searchMovieLoading: boolean;
-    searchMovieError: string | null;
-    page: number;
-    totalResults: number;
-}
+import type {GenreState} from "../types/genre.types.ts";
+import {mapMovieToStore} from "../components/utils/utils.ts";
+import type {MoviesState} from "../types/movie.types.ts";
 
 const initialState: MoviesState = {
     movies: [],

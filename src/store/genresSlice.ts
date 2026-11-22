@@ -1,16 +1,6 @@
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import {tmdbApi} from "../api/tmbd.ts";
-
-export interface Genre {
-    id: number;
-    name: string;
-}
-
-export interface GenreState {
-    genres: Genre[];
-    loading: boolean;
-    error: string | null;
-}
+import type {GenreState} from "../types/genre.types.ts";
 
 const initialState: GenreState = {
     genres: [],

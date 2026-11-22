@@ -2,6 +2,7 @@ import {Input, Layout, Menu} from "antd";
 import {SearchOutlined} from "@ant-design/icons";
 import {useAppDispatch} from "../../store/hooks.ts";
 import {fetchMovies, searchMovies, setSearchQuery} from "../../store/moviesSlice.ts";
+import {NavLink} from "react-router";
 
 const {Header} = Layout;
 
@@ -53,8 +54,8 @@ export const AppHeader = () => {
                             className="min-w-[300px] font-medium"
                             defaultSelectedKeys={['catalog']}
                             items={[
-                                {key: 'catalog', label: 'Каталог'},
-                                {key: 'my-list', label: 'Мої списки'},
+                                {key: 'catalog', label: <NavLink to="/">Каталог</NavLink>},
+                                {key: 'my-list', label: <NavLink to="/my-list">Мої списки</NavLink>},
                             ]}
                         />
                     </div>

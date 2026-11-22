@@ -1,16 +1,7 @@
-import { type MovieDetails} from "./detailsSlice.ts";
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import {tmdbApi} from "../api/tmbd.ts";
-// import {mapDetailsToStore} from "../components/utils/utils.ts";
-
-export type Actor = {
-    id: number | null,
-    name: string,
-}
-
-export interface ActorsState {
-    actors: Actor[];
-}
+import type {ActorsState} from "../types/actor.types.ts";
+import type {MovieDetails} from "../types/detail.types.ts";
 
 const initialState: ActorsState = {
    actors: [],
@@ -37,6 +28,8 @@ const actorsSlice = createSlice({
                 state.actors = action.payload.map((actor: Record<string, any>) => ({
                     id: actor.id,
                     name: actor.name,
+                    avatarPath: actor.profile_path ? `https://image.tmdb.org/t/p/w500${actor.profile_path}` : '',
+                    character: actor.character,
                 }));
             })
     }
