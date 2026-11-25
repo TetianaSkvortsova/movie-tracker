@@ -1,8 +1,11 @@
-import type {Movie} from "../../store/moviesSlice.ts";
+import type {Movie} from "../../types/movie.types.ts";
 import {Button, Tag, Tooltip} from "antd";
 import {Bookmark, Check, Heart, Play, Star} from "lucide-react";
-
-const IMG_BASE_URL = 'https://image.tmdb.org/t/p/w500';
+import {PosterPlaceholder} from "../PosterPlaceholder/PosterPlaceholder.tsx";
+import {useState} from "react";
+import {useAppDispatch} from "../../store/hooks.ts";
+import {setFavorite, setWatchlist} from "../../store/moviesSlice.ts";
+import {IMG_BASE_URL} from "../../api/tmbd.ts";
 
 interface MovieCardProps {
     movie: Movie;
@@ -11,9 +14,23 @@ interface MovieCardProps {
 }
 
 export const MovieCard = ({movie, onOpenDetails, onOpenTrailer}: MovieCardProps) => {
-    const isWatchlisted = false;
+    const dispatch = useAppDispatch();
+    const [isFavorite, setIsFavorite] = useState(false);
+    const [inWatchlist, setInWatchlist] = useState(false);
+    // const isWatchlisted = false;
     const isWatchedItem = false;
-    const isFav = true;
+    // const isFav = false;
+    const [isImageLoading, setIsImageLoading] = useState(false);
+
+    const handleFavoriteClick = (id: number) => {
+        setIsFavorite(!isFavorite);
+        dispatch(setFavorite(id));
+    }
+
+    const handleWatchlistClick = (id: number) => {
+        setInWatchlist(!inWatchlist);
+        dispatch(setWatchlist(id));
+    }
 
     return (
         <div
@@ -21,39 +38,46 @@ export const MovieCard = ({movie, onOpenDetails, onOpenTrailer}: MovieCardProps)
             className="group relative bg-[#1e293b] rounded-xl overflow-hidden border border-slate-800 hover:border-slate-700 transition duration-300 cursor-pointer flex flex-col h-full shadow-lg hover:shadow-2xl hover:-translate-y-1"
         >
             <div className="relative aspect-[2/3] overflow-hidden bg-slate-800">
-                <img
-                    src={`${IMG_BASE_URL}${movie.posterPath}`}
-                    alt={movie.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                />
+                {movie.posterPath && !isImageLoading
+                    ? <img
+                        src={`${IMG_BASE_URL}${movie.posterPath}`}
+                        alt={movie.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                        onError={() => {
+                            setIsImageLoading(true);
+                        }}
+                    />
+                    : <PosterPlaceholder title={movie.title}/>
+                }
+
                 <div
                     className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition duration-300 p-3 flex flex-col justify-between z-10">
                     <div className="flex justify-end gap-1.5">
-                        <Tooltip title={isFav ? "Улюблено" : "Додати в улюблене"}>
+                        <Tooltip title={isFavorite ? "Улюблено" : "Додати в улюблене"}>
                             <button
                                 onClick={(e) => {
+                                    handleFavoriteClick(movie.id);
                                     e.stopPropagation();
-                                    // TODO: Додати виклик action для улюблених
                                 }}
                                 className={`p-2 rounded-full backdrop-blur-md transition ${
-                                    isFav ? 'bg-red-600 text-white' : 'bg-black/40 text-slate-300 hover:text-white'
+                                    isFavorite ? 'bg-red-600 text-white' : 'bg-black/40 text-slate-300 hover:text-white'
                                 }`}
                             >
-                                <Heart className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`}/>
+                                <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`}/>
                             </button>
                         </Tooltip>
 
-                        <Tooltip title={isWatchlisted ? "В планах" : "Хочу подивитися"}>
+                        <Tooltip title={inWatchlist ? "В планах" : "Хочу подивитися"}>
                             <button
                                 onClick={(e) => {
+                                    handleWatchlistClick(movie.id);
                                     e.stopPropagation();
-                                    // TODO: Додати виклик action для списку "Хочу подивитися"
                                 }}
                                 className={`p-2 rounded-full backdrop-blur-md transition ${
-                                    isWatchlisted ? 'bg-indigo-600 text-white' : 'bg-black/40 text-slate-300 hover:text-white'
+                                    inWatchlist ? 'bg-indigo-600 text-white' : 'bg-black/40 text-slate-300 hover:text-white'
                                 }`}
                             >
-                                <Bookmark className={`w-4 h-4 ${isWatchlisted ? 'fill-current' : ''}`}/>
+                                <Bookmark className={`w-4 h-4 ${inWatchlist ? 'fill-current' : ''}`}/>
                             </button>
                         </Tooltip>
                     </div>
@@ -95,7 +119,7 @@ export const MovieCard = ({movie, onOpenDetails, onOpenTrailer}: MovieCardProps)
                         <Tag color="green" className="text-[10px] m-0 border-none flex items-center gap-1">
                             <Check className="w-3 h-3"/> Переглянуто
                         </Tag>
-                    ) : isWatchlisted ? (
+                    ) : inWatchlist ? (
                         <Tag color="blue" className="text-[10px] m-0 border-none">
                             В планах
                         </Tag>

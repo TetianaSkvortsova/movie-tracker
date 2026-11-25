@@ -1,0 +1,72 @@
+import {Col, Empty, Row, Tabs} from "antd";
+import {Bookmark, Heart} from "lucide-react";
+import {useAppSelector} from "../../store/hooks.ts";
+import {FavoriteCard} from "../FavoriteCard/FavoriteCard.tsx";
+import {WatchlistCard} from "../WatchlistCard/WatchlistCard.tsx";
+
+export const UserLists = () => {
+    const movies = useAppSelector(state => state.movies.movies);
+    const watchlist = movies.filter((movie) => movie.userList.watchlist);
+    const favorites = movies.filter((movie) => movie.userList.favorite);
+    return (
+        <div>
+            <Tabs
+                defaultActiveKey="watchlist"
+                className="custom-tabs"
+                items={[
+                    {
+                        key: 'watchlist',
+                        label: (
+                            <span className="flex items-center gap-2">
+                        <Bookmark className="w-4 h-4" />
+                        Хочу подивитися ({watchlist.length})
+                      </span>
+                        ),
+                        children: (
+                            <Row gutter={[20, 20]} className="mt-4">
+                                {watchlist.length === 0 ? (
+                                    <Col span={24}>
+                                        <Empty description={<span className="text-slate-400">Ваш список порожній</span>} />
+                                    </Col>
+                                ) : (
+                                    watchlist.map((movie) => {
+                                        if (!movie) return null;
+                                        return (
+                                            <WatchlistCard key={movie.id} movie={movie}/>
+                                        )
+                                    })
+                                )}
+                            </Row>
+                        )
+                    },
+                    {
+                        key: 'favorites',
+                        label: (
+                            <span className="flex items-center gap-2">
+                        <Heart className="w-4 h-4 text-red-500"/>
+                        Улюблене ({favorites.length})
+                      </span>
+                        ),
+                        children: (
+                            <Row gutter={[20, 20]} className="mt-4">
+                                {favorites.length === 0 ? (
+                                    <Col span={24}>
+                                        <Empty
+                                            description={<span className="text-slate-400">Список улюбленого порожній</span>}/>
+                                    </Col>
+                                ) : (
+                                    favorites.map((movie) => {
+                                        if (!movie) return null;
+                                        return (
+                                            <FavoriteCard key={movie.id} movie={movie}/>
+                                        )
+                                    })
+                                )}
+                            </Row>
+                        )
+                    }
+                ]}
+            />
+        </div>
+    );
+};

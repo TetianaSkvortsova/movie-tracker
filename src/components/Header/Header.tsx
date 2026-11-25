@@ -55,7 +55,7 @@ export const AppHeader = () => {
                             defaultSelectedKeys={['catalog']}
                             items={[
                                 {key: 'catalog', label: <NavLink to="/">Каталог</NavLink>},
-                                {key: 'my-list', label: <NavLink to="/my-list">Мої списки</NavLink>},
+                                {key: 'my-lists', label: <NavLink to="/my-lists">Мої списки</NavLink>},
                             ]}
                         />
                     </div>

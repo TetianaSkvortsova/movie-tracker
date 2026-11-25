@@ -38,6 +38,11 @@ function formatBaseMovie(movie: Record<string, any>) {
         posterPath: movie.poster_path,
         releaseDate: movie.release_date ? movie.release_date.slice(0, 4) : '',
         voteAverage: movie.vote_average ? Number(movie.vote_average.toFixed(1)) : 0,
+        userList: {
+            watchlist: false,
+            watched: false,
+            favorite: false,
+        }
     };
 }
 
@@ -69,4 +74,9 @@ export function mapDetailsToStore(response: Record<string, any>) {
         overview: response.overview,
     };
 }
+
+export function getFavoriteMovies(movies: Movie[]) {
+    return movies.filter((movie) => movie.userList.favorite);
+}
+
 

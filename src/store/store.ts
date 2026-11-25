@@ -4,6 +4,7 @@ import bannerReducer from './bannerSlice';
 import genresReducer from './genresSlice';
 import detailsReducer from './detailsSlice';
 import actorsReducer from './actorsSlice';
+import listsReducer from './listsSlice';
 
 const rootReducer = combineReducers({
     movies: moviesReducer,
@@ -11,6 +12,7 @@ const rootReducer = combineReducers({
     genres: genresReducer,
     details: detailsReducer,
     actors: actorsReducer,
+    lists: listsReducer,
 })
 
 export const store = configureStore({

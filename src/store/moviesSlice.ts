@@ -20,7 +20,8 @@ const initialState: MoviesState = {
 export const fetchMovies = createAsyncThunk(
     'movies/fetchMovies',
     async ({ pageNum }: { pageNum: number; isLoadMore?: boolean }, {getState}) => {
-        const response = await tmdbApi.get('/discover/movie', {
+        // const response = await tmdbApi.get('/discover/movie', {
+        const response = await tmdbApi.get('/movie/top_rated', {
             params: {
                 sort_by: 'vote_average.desc',
                 page: pageNum,
@@ -76,6 +77,22 @@ const moviesSlice = createSlice({
             state.selectedGenres = [];
             state.minRating = 0;
         },
+        setWatchlist: (state, action) => {
+            const movieId = action.payload;
+            const movieIndex = state.movies.findIndex(movie => movie.id === movieId);
+            if (movieIndex !== -1) {
+                const inWatchlist = state.movies[movieIndex].userList.watchlist;
+                state.movies[movieIndex].userList.watchlist = !inWatchlist;
+            }
+        },
+        setFavorite: (state, action) => {
+            const movieId = action.payload;
+            const movieIndex = state.movies.findIndex(movie => movie.id === movieId);
+            if (movieIndex !== -1) {
+                const isFavorite = state.movies[movieIndex].userList.favorite;
+                state.movies[movieIndex].userList.favorite = !isFavorite;
+            }
+        },
     },
     extraReducers: (builder) => {
         builder
@@ -119,5 +136,7 @@ export const {
     setGenreFilter,
     setMinRatingFilter,
     resetFilters,
+    setFavorite,
+    setWatchlist,
 } = moviesSlice.actions;
 export default moviesSlice.reducer;

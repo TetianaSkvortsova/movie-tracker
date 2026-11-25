@@ -1,6 +1,12 @@
 import type {SortBy} from "../components/utils/utils.ts";
 import type {Genre} from "./genre.types.ts";
 
+interface UserList {
+    watchlist: boolean;
+    watched: boolean;
+    favorite: boolean;
+}
+
 export interface Movie {
     id: number;
     title: string;
@@ -8,6 +14,7 @@ export interface Movie {
     releaseDate: string;
     voteAverage: number;
     genre: Genre;
+    userList: UserList;
 }
 
 export interface MoviesState {
