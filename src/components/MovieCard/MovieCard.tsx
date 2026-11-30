@@ -1,36 +1,16 @@
-import type {Movie} from "../../types/movie.types.ts";
+import type {MovieCardProps} from "../../types/movie.types.ts";
 import {Button, Tag, Tooltip} from "antd";
 import {Bookmark, Check, Heart, Play, Star} from "lucide-react";
 import {PosterPlaceholder} from "../PosterPlaceholder/PosterPlaceholder.tsx";
 import {useState} from "react";
 import {useAppDispatch} from "../../store/hooks.ts";
-import {setFavorite, setWatchlist} from "../../store/moviesSlice.ts";
+import {setFavorite, setWatched, setWatchlist} from "../../store/moviesSlice.ts";
 import {IMG_BASE_URL} from "../../api/tmbd.ts";
-
-interface MovieCardProps {
-    movie: Movie;
-    onOpenDetails: (params: { isOpen: boolean; movieId: number }) => void;
-    onOpenTrailer: (movieId: number) => void;
-}
 
 export const MovieCard = ({movie, onOpenDetails, onOpenTrailer}: MovieCardProps) => {
     const dispatch = useAppDispatch();
-    const [isFavorite, setIsFavorite] = useState(false);
-    const [inWatchlist, setInWatchlist] = useState(false);
-    // const isWatchlisted = false;
-    const isWatchedItem = false;
-    // const isFav = false;
     const [isImageLoading, setIsImageLoading] = useState(false);
-
-    const handleFavoriteClick = (id: number) => {
-        setIsFavorite(!isFavorite);
-        dispatch(setFavorite(id));
-    }
-
-    const handleWatchlistClick = (id: number) => {
-        setInWatchlist(!inWatchlist);
-        dispatch(setWatchlist(id));
-    }
+    const {watchlist, watched, favorite} = movie.userList;
 
     return (
         <div
@@ -53,31 +33,34 @@ export const MovieCard = ({movie, onOpenDetails, onOpenTrailer}: MovieCardProps)
                 <div
                     className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition duration-300 p-3 flex flex-col justify-between z-10">
                     <div className="flex justify-end gap-1.5">
-                        <Tooltip title={isFavorite ? "Улюблено" : "Додати в улюблене"}>
+                        <Tooltip title={favorite ? "Улюблено" : "Додати в улюблене"}>
                             <button
                                 onClick={(e) => {
-                                    handleFavoriteClick(movie.id);
+                                    dispatch(setFavorite(movie.id));
                                     e.stopPropagation();
                                 }}
                                 className={`p-2 rounded-full backdrop-blur-md transition ${
-                                    isFavorite ? 'bg-red-600 text-white' : 'bg-black/40 text-slate-300 hover:text-white'
+                                    favorite ? 'bg-red-600 text-white' : 'bg-black/40 text-slate-300 hover:text-white'
                                 }`}
                             >
-                                <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`}/>
+                                <Heart className={`w-4 h-4 ${favorite ? 'fill-current' : ''}`}/>
                             </button>
                         </Tooltip>
 
-                        <Tooltip title={inWatchlist ? "В планах" : "Хочу подивитися"}>
+                        <Tooltip title={watchlist ? "В планах" : "Хочу подивитися"}>
                             <button
                                 onClick={(e) => {
-                                    handleWatchlistClick(movie.id);
+                                    dispatch(setWatchlist([movie.id, !watchlist]));
+                                    if (watched) {
+                                        dispatch(setWatched([movie.id, false]));
+                                    }
                                     e.stopPropagation();
                                 }}
                                 className={`p-2 rounded-full backdrop-blur-md transition ${
-                                    inWatchlist ? 'bg-indigo-600 text-white' : 'bg-black/40 text-slate-300 hover:text-white'
+                                    watchlist ? 'bg-indigo-600 text-white' : 'bg-black/40 text-slate-300 hover:text-white'
                                 }`}
                             >
-                                <Bookmark className={`w-4 h-4 ${inWatchlist ? 'fill-current' : ''}`}/>
+                                <Bookmark className={`w-4 h-4 ${watchlist ? 'fill-current' : ''}`}/>
                             </button>
                         </Tooltip>
                     </div>
@@ -115,11 +98,11 @@ export const MovieCard = ({movie, onOpenDetails, onOpenTrailer}: MovieCardProps)
                     </div>
                 </div>
                 <div className="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between">
-                    {isWatchedItem ? (
+                    {watched ? (
                         <Tag color="green" className="text-[10px] m-0 border-none flex items-center gap-1">
                             <Check className="w-3 h-3"/> Переглянуто
                         </Tag>
-                    ) : inWatchlist ? (
+                    ) : watchlist ? (
                         <Tag color="blue" className="text-[10px] m-0 border-none">
                             В планах
                         </Tag>

@@ -30,3 +30,9 @@ export interface MoviesState {
     page: number;
     totalResults: number;
 }
+
+export interface MovieCardProps {
+    movie: Movie;
+    onOpenDetails: (params: { isOpen: boolean; movieId: number }) => void;
+    onOpenTrailer: (movieId: number) => void;
+}

@@ -6,6 +6,8 @@ import type {MovieDetails} from "../types/detail.types.ts";
 const initialState: MovieDetails = {
     isOpen: false,
     movieId: null,
+    userRating: 0,
+    comment: '',
     details: null,
 }
 
@@ -29,6 +31,21 @@ const detailsSlice = createSlice({
         setMovieId: (state, action) => {
             state.movieId = action.payload;
         },
+        getUserFeedback: (state, action) => {
+            state.movieId = action.payload;
+            const feedback = localStorage.getItem(`${state.movieId}`);
+            const {rating, comment} = JSON.parse(feedback || '{}');
+            state.userRating = rating ? Number(rating) : 0;
+            state.comment = comment ? comment : '';
+        },
+        setUserFeedback: (state, action) => {
+            if ('rating' in action.payload) {
+                state.userRating = action.payload.rating;
+            }
+            if ('comment' in action.payload) {
+                state.comment = action.payload.comment ? action.payload.comment : '';
+            }
+        }
     },
 
     extraReducers: (builder) => {
@@ -42,5 +59,7 @@ const detailsSlice = createSlice({
 export const {
     setIsOpen,
     setMovieId,
+    getUserFeedback,
+    setUserFeedback,
 } = detailsSlice.actions;
 export default detailsSlice.reducer;

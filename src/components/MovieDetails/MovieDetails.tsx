@@ -1,11 +1,16 @@
 import {Button, Drawer, Rate, Tag, Typography, Input, Avatar} from "antd";
 import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
-import {setIsOpen, setMovieId} from "../../store/detailsSlice.ts";
+import {getUserFeedback, setIsOpen, setMovieId, setUserFeedback} from "../../store/detailsSlice.ts";
 import {Calendar, Clock, Star, Bookmark, Check, Heart, MessageSquare} from "lucide-react";
+import {setFavorite, setWatched, setWatchlist} from "../../store/moviesSlice.ts";
+import {useEffect} from "react";
 
 const {Text} = Typography;
 
 export const MovieDetails = () => {
+    const userComment = useAppSelector((state) => {
+        return state.details.comment;
+    })
     const dispatch = useAppDispatch();
     const cast = useAppSelector((state) => {
         return state.actors.actors;
@@ -18,9 +23,34 @@ export const MovieDetails = () => {
         return state.details.details;
     })
 
+    const movieId = useAppSelector((state) => {
+        return state.details.movieId;
+    })
+    useEffect(() => {
+        dispatch(getUserFeedback(movieId));
+    }, [movieId]);
+
+    const userRating = useAppSelector((state) => {
+        return state.details.userRating;
+    })
+
+    const {watchlist, watched, favorite} = useAppSelector((state) => {
+        const temp = state.movies.movies.find(movie => movie.id === movieId);
+        return temp ? temp.userList : {watchlist: false, watched: false, favorite: false};
+    })
+
     const handleDetails = () => {
         dispatch(setIsOpen(false));
         dispatch(setMovieId(null));
+    }
+
+    const handleFeedbackChange = (movieId: number, value: {rating?: number, comment?: string}) => {
+        if (!movieId) return;
+        const parsed = JSON.parse(localStorage.getItem(JSON.stringify(movieId)) || 'null');
+        const current = { rating: 0, comment: '', ...parsed };
+        const updated = { ...current, ...value };
+        localStorage.setItem(JSON.stringify(movieId), JSON.stringify(updated));
+        dispatch(setUserFeedback(updated));
     }
 
     return (
@@ -79,26 +109,41 @@ export const MovieDetails = () => {
                             </div>
                             <div className="flex flex-wrap items-center gap-3 py-2 border-y border-slate-800">
                                 <Button
-                                    // type={watchlist.includes(selectedMovie.id) ? "primary" : "default"}
+                                    type={watchlist ? "primary" : "default"}
                                     icon={<Bookmark className="w-4 h-4"/>}
-                                    // onClick={(e) => toggleWatchlist(selectedMovie.id, e)}
+                                    onClick={() => {
+                                        if (!movieId) return;
+                                        dispatch(setWatchlist([movieId, !watchlist]));
+                                        if (watched) {
+                                            dispatch(setWatched([movieId, false]));
+                                        }
+                                    }}
                                     className="rounded-lg text-xs"
                                 >
-                                    {/*{watchlist.includes(selectedMovie.id) ? "У планах" : "+ В списки"}*/}
+                                    {watchlist ? "У планах" : "+ В списки"}
                                 </Button>
                                 <Button
-                                    // type={watched.includes(selectedMovie.id) ? "primary" : "default"}
+                                    type={watched ? "primary" : "default"}
                                     icon={<Check className="w-4 h-4"/>}
-                                    // onClick={(e) => toggleWatched(selectedMovie.id, e)}
+                                    onClick={() => {
+                                        if (!movieId) return;
+                                        dispatch(setWatched([movieId, !watched]));
+                                        if (watchlist) {
+                                            dispatch(setWatchlist([movieId, false]));
+                                        }
+                                    }}
                                     className="rounded-lg text-xs"
                                 >
-                                    {/*{watched.includes(selectedMovie.id) ? "Переглянуто" : "Позначити переглянутим"}*/}
+                                    {watched ? "Переглянуто" : "Позначити переглянутим"}
                                 </Button>
                                 <Button
-                                    // type={favorites.includes(selectedMovie.id) ? "primary" : "default"}
+                                    type={favorite ? "primary" : "default"}
                                     danger
                                     icon={<Heart className="w-4 h-4"/>}
-                                    // onClick={(e) => toggleFavorite(selectedMovie.id, e)}
+                                    onClick={() => {
+                                        if (!movieId) return;
+                                        dispatch(setFavorite(movieId));
+                                    }}
                                     className="rounded-lg text-xs"
                                 >
                                     Улюблене
@@ -119,16 +164,23 @@ export const MovieDetails = () => {
                                 <div>
                                     <Text className="text-xs text-slate-400 block mb-1">Ваша оцінка:</Text>
                                     <Rate
-                                        // value={userRatings[selectedMovie.id] || 0}
-                                        // onChange={(val) => handleRatingChange(selectedMovie.id, val)}
+                                        value={userRating || 0}
+                                        onChange={(val) => {
+                                            if (!movieId) return;
+                                            handleFeedbackChange(movieId, {rating: val});
+                                        }}
                                     />
                                 </div>
                                 <Input.TextArea
+                                    key={`${movieId}-${userComment}`}
                                     rows={3}
                                     placeholder="Залиште власну нотатку про цей фільм (збережеться в localStorage)..."
-                                    // defaultValue={userNotes[selectedMovie.id] || ''}
-                                    // onBlur={(e) => handleNoteSave(selectedMovie.id, e.target.value)}
-                                    className="bg-slate-900 border-slate-700 text-xs text-white placeholder-slate-500 rounded-lg"
+                                    defaultValue={userComment || ''}
+                                    onBlur={(e) => {
+                                        if (!movieId) return;
+                                        handleFeedbackChange(movieId, {comment: e.target.value});
+                                    }}
+                                    className="bg-slate-900 border-slate-700 text-xs placeholder-slate-500 rounded-lg"
                                 />
                             </div>
                             <div className="space-y-3">

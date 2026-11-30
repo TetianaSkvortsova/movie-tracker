@@ -13,5 +13,7 @@ export type DetailsState = {
 export interface MovieDetails {
     isOpen: boolean;
     movieId: number | null;
+    userRating: number;
+    comment: string;
     details: DetailsState | null;
 }

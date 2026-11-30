@@ -38,6 +38,7 @@ function formatBaseMovie(movie: Record<string, any>) {
         posterPath: movie.poster_path,
         releaseDate: movie.release_date ? movie.release_date.slice(0, 4) : '',
         voteAverage: movie.vote_average ? Number(movie.vote_average.toFixed(1)) : 0,
+        userRating: 0,
         userList: {
             watchlist: false,
             watched: false,
@@ -49,7 +50,7 @@ function formatBaseMovie(movie: Record<string, any>) {
 export function mapMovieToStore(response: Record<string, any>[], genres: Genre[]) {
     return response.map((movie) => ({
         ...formatBaseMovie(movie),
-        genre: genres.find((genre) => genre.id === movie.genre_ids?.[0]) || { id: 0, name: 'Інше' },
+        genre: genres.find((genre) => genre.id === movie.genre_ids?.[0]) || {id: 0, name: 'Інше'},
     }));
 }
 
@@ -74,9 +75,4 @@ export function mapDetailsToStore(response: Record<string, any>) {
         overview: response.overview,
     };
 }
-
-export function getFavoriteMovies(movies: Movie[]) {
-    return movies.filter((movie) => movie.userList.favorite);
-}
-
 

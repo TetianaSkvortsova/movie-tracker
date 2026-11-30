@@ -19,8 +19,7 @@ const initialState: MoviesState = {
 }
 export const fetchMovies = createAsyncThunk(
     'movies/fetchMovies',
-    async ({ pageNum }: { pageNum: number; isLoadMore?: boolean }, {getState}) => {
-        // const response = await tmdbApi.get('/discover/movie', {
+    async ({pageNum}: { pageNum: number; isLoadMore?: boolean }, {getState}) => {
         const response = await tmdbApi.get('/movie/top_rated', {
             params: {
                 sort_by: 'vote_average.desc',
@@ -37,7 +36,7 @@ export const fetchMovies = createAsyncThunk(
 
 export const searchMovies = createAsyncThunk(
     'movies/searchMovies',
-    async ({ pageNum, searchQuery }: { pageNum: number; isLoadMore?: boolean, searchQuery: string }, {getState}) => {
+    async ({pageNum, searchQuery}: { pageNum: number; isLoadMore?: boolean, searchQuery: string }, {getState}) => {
         if (!searchQuery.trim()) {
             return {movies: [], totalResults: 0};
         }
@@ -78,11 +77,17 @@ const moviesSlice = createSlice({
             state.minRating = 0;
         },
         setWatchlist: (state, action) => {
-            const movieId = action.payload;
+            const [movieId, inWatchlist] = action.payload;
             const movieIndex = state.movies.findIndex(movie => movie.id === movieId);
             if (movieIndex !== -1) {
-                const inWatchlist = state.movies[movieIndex].userList.watchlist;
-                state.movies[movieIndex].userList.watchlist = !inWatchlist;
+                state.movies[movieIndex].userList.watchlist = inWatchlist;
+            }
+        },
+        setWatched: (state, action) => {
+            const [movieId, isWatched] = action.payload;
+            const movieIndex = state.movies.findIndex(movie => movie.id === movieId);
+            if (movieIndex !== -1) {
+                state.movies[movieIndex].userList.watched = isWatched;
             }
         },
         setFavorite: (state, action) => {
@@ -138,5 +143,6 @@ export const {
     resetFilters,
     setFavorite,
     setWatchlist,
+    setWatched,
 } = moviesSlice.actions;
 export default moviesSlice.reducer;
