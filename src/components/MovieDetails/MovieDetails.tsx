@@ -4,6 +4,7 @@ import {getUserFeedback, setIsOpen, setMovieId, setUserFeedback} from "../../sto
 import {Calendar, Clock, Star, Bookmark, Check, Heart, MessageSquare} from "lucide-react";
 import {setFavorite, setWatched, setWatchlist} from "../../store/moviesSlice.ts";
 import {useEffect} from "react";
+import {updateFeedback} from "../utils/utils.ts";
 
 const {Text} = Typography;
 
@@ -44,12 +45,8 @@ export const MovieDetails = () => {
         dispatch(setMovieId(null));
     }
 
-    const handleFeedbackChange = (movieId: number, value: {rating?: number, comment?: string}) => {
-        if (!movieId) return;
-        const parsed = JSON.parse(localStorage.getItem(JSON.stringify(movieId)) || 'null');
-        const current = { rating: 0, comment: '', ...parsed };
-        const updated = { ...current, ...value };
-        localStorage.setItem(JSON.stringify(movieId), JSON.stringify(updated));
+    const handleFeedbackChange = (movieId: number, value: { rating?: number, comment?: string }) => {
+        const updated = updateFeedback(movieId, value);
         dispatch(setUserFeedback(updated));
     }
 
@@ -190,7 +187,6 @@ export const MovieDetails = () => {
                                     {cast.map(actor => (
                                         <div
                                             key={actor.id}
-                                            // onClick={() => setSelectedActor(actor)}
                                             className="flex items-center gap-3 p-2 rounded-lg bg-slate-800/40 border border-slate-800 hover:bg-slate-800 transition cursor-pointer"
                                         >
                                             <Avatar src={actor.avatarPath} size={40}/>

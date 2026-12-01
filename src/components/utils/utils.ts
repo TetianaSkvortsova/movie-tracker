@@ -76,3 +76,17 @@ export function mapDetailsToStore(response: Record<string, any>) {
     };
 }
 
+export function getFeedbackKey(movieId: number | null){
+    if (!movieId) return '';
+    return `feedback-${movieId}`;
+}
+
+export function updateFeedback(movieId: number | null, value: {rating?: number, comment?: string}){
+    if (!movieId) return;
+    const parsed = JSON.parse(localStorage.getItem(getFeedbackKey(movieId)) || 'null');
+    const current = { rating: 0, comment: '', ...parsed };
+    const updated = { ...current, ...value };
+    localStorage.setItem(getFeedbackKey(movieId), JSON.stringify(updated));
+    return updated;
+}
+

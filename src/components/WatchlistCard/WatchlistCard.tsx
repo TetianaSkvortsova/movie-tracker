@@ -2,6 +2,8 @@ import type {Movie} from "../../types/movie.types.ts";
 import {Button, Col, Typography} from "antd";
 import {IMG_BASE_URL} from "../../api/tmbd.ts";
 import {Check} from "lucide-react";
+import {setWatched, setWatchlist} from "../../store/moviesSlice.ts";
+import {useAppDispatch} from "../../store/hooks.ts";
 
 const {Text} = Typography;
 
@@ -9,6 +11,7 @@ interface WatchlistCardProps {
     movie: Movie;
 }
 export const WatchlistCard = ({movie}: WatchlistCardProps) => {
+    const dispatch = useAppDispatch();
     return (
         <>
             {movie && (
@@ -25,18 +28,23 @@ export const WatchlistCard = ({movie}: WatchlistCardProps) => {
                             <div className="flex items-center gap-2">
                                 <Button
                                     size="small"
-                                    type="primary"
                                     icon={<Check className="w-3.5 h-3.5" />}
-                                    // onClick={(e) => toggleWatched(movie.id, e)}
-                                    className="bg-emerald-600 hover:bg-emerald-700 text-xs"
+                                    onClick={(e) => {
+                                        dispatch(setWatchlist([movie.id, false]));
+                                        dispatch(setWatched([movie.id, true]));
+                                        e.stopPropagation();
+                                    }}
+                                    className="!bg-transparent !border-emerald-500 !text-emerald-500 hover:!bg-emerald-600 hover:!border-emerald-600 hover:!text-white text-xs"
                                 >
                                     Переглянуто
                                 </Button>
                                 <Button
                                     size="small"
-                                    danger
-                                    // onClick={(e) => toggleWatchlist(movie.id, e)}
-                                    className="text-xs"
+                                    onClick={(e) => {
+                                        dispatch(setWatchlist([movie.id, false]));
+                                        e.stopPropagation();
+                                    }}
+                                    className="!bg-transparent !border-red-500 !text-red-500 hover:!bg-red-600 hover:!border-red-600 hover:!text-white text-xs"
                                 >
                                     Видалити
                                 </Button>

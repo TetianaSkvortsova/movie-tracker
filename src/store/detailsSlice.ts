@@ -1,6 +1,6 @@
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import {tmdbApi} from "../api/tmbd.ts";
-import {mapDetailsToStore} from "../components/utils/utils.ts";
+import {getFeedbackKey, mapDetailsToStore} from "../components/utils/utils.ts";
 import type {MovieDetails} from "../types/detail.types.ts";
 
 const initialState: MovieDetails = {
@@ -33,10 +33,24 @@ const detailsSlice = createSlice({
         },
         getUserFeedback: (state, action) => {
             state.movieId = action.payload;
-            const feedback = localStorage.getItem(`${state.movieId}`);
-            const {rating, comment} = JSON.parse(feedback || '{}');
-            state.userRating = rating ? Number(rating) : 0;
-            state.comment = comment ? comment : '';
+            state.userRating = 0;
+            state.comment = '';
+            const feedback = localStorage.getItem(getFeedbackKey(state.movieId));
+            if (feedback) {
+                try {
+                    const parsed = JSON.parse(feedback);
+                    const rawRating = parsed.rating ?? 0;
+                    const numRating = Number(rawRating);
+                    const isValidRating =
+                        Number.isInteger(numRating) && numRating >= 0 && numRating <= 5;
+                    state.userRating = isValidRating ? numRating : 0;
+                    state.comment = typeof parsed.comment === 'string' ? parsed.comment : '';
+                } catch (error) {
+                    console.error('Error parsing feedback:', error);
+                    state.userRating = 0;
+                    state.comment = '';
+                }
+            }
         },
         setUserFeedback: (state, action) => {
             if ('rating' in action.payload) {
