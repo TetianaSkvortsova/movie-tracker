@@ -2,8 +2,7 @@ import type {Movie} from "../../types/movie.types.ts";
 import {Button, Col, Rate, Tag, Typography} from "antd";
 import {IMG_BASE_URL} from "../../api/tmbd.ts";
 import {getFeedbackKey, updateFeedback} from "../utils/utils.ts";
-import {useEffect, useState} from "react";
-import {fetchMovieDetails, getUserFeedback, setIsOpen, setMovieId} from "../../store/detailsSlice.ts";
+import {fetchMovieDetails, setIsOpen, setMovieId, setUserFeedback} from "../../store/detailsSlice.ts";
 import {fetchActors} from "../../store/actorsSlice.ts";
 import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 
@@ -15,21 +14,22 @@ interface WatchedCardProps {
 
 export const WatchedCard = ({movie}: WatchedCardProps) => {
     const dispatch = useAppDispatch();
+    const updatedFeedbackId = useAppSelector((state) => (state.details.movieId));
+    const updatedRating = useAppSelector((state) => (state.details.userRating));
     const {
         rating,
         comment
-    } = JSON.parse(localStorage.getItem(getFeedbackKey(movie.id)) || `{"rating": 0, "comment": ''}`);
-    // const [userComment, setUserComment] = useState(comment);
-    // const isDetailsOpen = useAppSelector((state) => state.details.isOpen);
-   /* if (!isDetailsOpen) {
-        setUserComment(comment);
-    }*/
-    const currentRating = rating ? rating : 0;
-    const [userRating, setUserRating] = useState(currentRating);
+    } = JSON.parse(localStorage.getItem(getFeedbackKey(movie.id)) || `{"rating": 0, "comment": ""}`);
+
     const handleFeedbackChange = (movieId: number, value: { rating?: number, comment?: string }) => {
         const updated = updateFeedback(movieId, value);
-        setUserRating(updated.rating);
+        dispatch(setUserFeedback(updated));
     }
+    const activeRating = updatedFeedbackId === movie.id ? updatedRating : rating;
+
+    const updatedComment = useAppSelector((state) => (state.details.comment));
+    const activeComment = updatedFeedbackId === movie.id ? updatedComment : comment;
+
     const handleDetails = ({isOpen, movieId}: { isOpen: boolean, movieId: number }) => {
         dispatch(setIsOpen(isOpen));
         dispatch(setMovieId(movieId));
@@ -54,14 +54,14 @@ export const WatchedCard = ({movie}: WatchedCardProps) => {
                                 <div className="my-2">
                                     <Text className="text-xs text-slate-400 block mb-1">Моя оцінка:</Text>
                                     <Rate
-                                        value={userRating || 0}
+                                        value={activeRating || 0}
                                         onChange={(val) => handleFeedbackChange(movie.id, {rating: val})}
                                     />
                                 </div>
                                 {comment && (
                                     <div
                                         className="bg-slate-900/60 p-2 rounded-lg text-xs text-slate-300 italic border border-slate-800 my-2">
-                                        "{comment}"
+                                        "{activeComment}"
                                     </div>
                                 )}
                             </div>

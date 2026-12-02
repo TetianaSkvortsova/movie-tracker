@@ -1,6 +1,6 @@
 import {Button, Drawer, Rate, Tag, Typography, Input, Avatar} from "antd";
 import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
-import {getUserFeedback, setIsOpen, setMovieId, setUserFeedback} from "../../store/detailsSlice.ts";
+import {getUserFeedback, setIsOpen, setUserFeedback} from "../../store/detailsSlice.ts";
 import {Calendar, Clock, Star, Bookmark, Check, Heart, MessageSquare} from "lucide-react";
 import {setFavorite, setWatched, setWatchlist} from "../../store/moviesSlice.ts";
 import {useEffect} from "react";
@@ -9,10 +9,10 @@ import {updateFeedback} from "../utils/utils.ts";
 const {Text} = Typography;
 
 export const MovieDetails = () => {
+    const dispatch = useAppDispatch();
     const userComment = useAppSelector((state) => {
         return state.details.comment;
     })
-    const dispatch = useAppDispatch();
     const cast = useAppSelector((state) => {
         return state.actors.actors;
     });
@@ -36,13 +36,12 @@ export const MovieDetails = () => {
     })
 
     const {watchlist, watched, favorite} = useAppSelector((state) => {
-        const temp = state.movies.movies.find(movie => movie.id === movieId);
-        return temp ? temp.userList : {watchlist: false, watched: false, favorite: false};
+        const movie = state.movies.movies.find(movie => movie.id === movieId);
+        return movie ? movie.userList : {watchlist: false, watched: false, favorite: false};
     })
 
     const handleDetails = () => {
         dispatch(setIsOpen(false));
-        dispatch(setMovieId(null));
     }
 
     const handleFeedbackChange = (movieId: number, value: { rating?: number, comment?: string }) => {
