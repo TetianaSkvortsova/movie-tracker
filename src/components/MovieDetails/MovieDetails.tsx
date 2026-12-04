@@ -5,48 +5,57 @@ import {Calendar, Clock, Star, Bookmark, Check, Heart, MessageSquare} from "luci
 import {setFavorite, setWatched, setWatchlist} from "../../store/moviesSlice.ts";
 import {useEffect} from "react";
 import {updateFeedback} from "../utils/utils.ts";
+import {useMovieLists} from "../../hooks/useMovieLists.ts";
 
 const {Text} = Typography;
 
 export const MovieDetails = () => {
     const dispatch = useAppDispatch();
-    const userComment = useAppSelector((state) => {
-        return state.details.comment;
-    })
-    const cast = useAppSelector((state) => {
-        return state.actors.actors;
-    });
-    const isOpen = useAppSelector((state) => {
-        return state.details.isOpen;
-    });
 
-    const selectedMovie = useAppSelector((state) => {
-        return state.details.details;
+    const {movieId, comment, isOpen, userRating, details: selectedMovie} = useAppSelector((state) => {
+        return state.details
     })
 
-    const movieId = useAppSelector((state) => {
-        return state.details.movieId;
-    })
     useEffect(() => {
         dispatch(getUserFeedback(movieId));
     }, [movieId]);
 
-    const userRating = useAppSelector((state) => {
-        return state.details.userRating;
-    })
+    const movies = useAppSelector((state) => {
+        return state.movies.movies;
+    });
 
-    const {watchlist, watched, favorite} = useAppSelector((state) => {
-        const movie = state.movies.movies.find(movie => movie.id === movieId);
-        return movie ? movie.userList : {watchlist: false, watched: false, favorite: false};
-    })
+    const movie = movies.find((movie) => movie.id === movieId);
+    const {watchlist, watched, favorite} = movie ? movie.userList : {watchlist: false, watched: false, favorite: false};
 
-    const handleDetails = () => {
-        dispatch(setIsOpen(false));
-    }
+    const cast = useAppSelector((state) => {
+        return state.actors.actors;
+    });
+
+    const toggleFavorite = useMovieLists('favorite', movie);
+    const toggleWatchlist = useMovieLists('watchlist', movie);
+    const toggleWatchedList = useMovieLists('watched', movie);
 
     const handleFeedbackChange = (movieId: number, value: { rating?: number, comment?: string }) => {
         const updated = updateFeedback(movieId, value);
         dispatch(setUserFeedback(updated));
+    }
+
+    const handleClickFavorite = () => {
+        if (!movieId || !movie) return;
+        dispatch(setFavorite(movieId));
+        toggleFavorite();
+    }
+
+    const handleClickWatchlist = () => {
+        if (!movieId) return;
+        dispatch(setWatchlist([movieId, !watchlist]));
+        toggleWatchlist();
+    }
+
+    const handleClickWatchedList = () => {
+        if (!movieId) return;
+        dispatch(setWatched([movieId, !watched]));
+        toggleWatchedList();
     }
 
     return (
@@ -55,7 +64,7 @@ export const MovieDetails = () => {
                 title={null}
                 placement="right"
                 size={640}
-                onClose={handleDetails}
+                onClose={() => dispatch(setIsOpen(false))}
                 open={isOpen}
                 closable={{'aria-label': 'Close Button'}}
                 className="movie-details-drawer"
@@ -109,9 +118,10 @@ export const MovieDetails = () => {
                                     icon={<Bookmark className="w-4 h-4"/>}
                                     onClick={() => {
                                         if (!movieId) return;
-                                        dispatch(setWatchlist([movieId, !watchlist]));
+                                        handleClickWatchlist();
                                         if (watched) {
                                             dispatch(setWatched([movieId, false]));
+                                            toggleWatchedList();
                                         }
                                     }}
                                     className="rounded-lg text-xs"
@@ -123,9 +133,10 @@ export const MovieDetails = () => {
                                     icon={<Check className="w-4 h-4"/>}
                                     onClick={() => {
                                         if (!movieId) return;
-                                        dispatch(setWatched([movieId, !watched]));
+                                        handleClickWatchedList();
                                         if (watchlist) {
                                             dispatch(setWatchlist([movieId, false]));
+                                            toggleWatchlist();
                                         }
                                     }}
                                     className="rounded-lg text-xs"
@@ -137,8 +148,8 @@ export const MovieDetails = () => {
                                     danger
                                     icon={<Heart className="w-4 h-4"/>}
                                     onClick={() => {
-                                        if (!movieId) return;
-                                        dispatch(setFavorite(movieId));
+                                        if (!movie) return null;
+                                        handleClickFavorite();
                                     }}
                                     className="rounded-lg text-xs"
                                 >
@@ -168,10 +179,10 @@ export const MovieDetails = () => {
                                     />
                                 </div>
                                 <Input.TextArea
-                                    key={`${movieId}-${userComment}`}
+                                    key={`${movieId}-${comment}`}
                                     rows={3}
                                     placeholder="Залиште власну нотатку про цей фільм (збережеться в localStorage)..."
-                                    defaultValue={userComment || ''}
+                                    defaultValue={comment || ''}
                                     onBlur={(e) => {
                                         if (!movieId) return;
                                         handleFeedbackChange(movieId, {comment: e.target.value});

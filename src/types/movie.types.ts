@@ -1,7 +1,9 @@
 import type {SortBy} from "../components/utils/utils.ts";
 import type {Genre} from "./genre.types.ts";
 
-interface UserList {
+export type MovieListType ='favorite' | 'watchlist' | 'watched';
+
+export interface UserList {
     watchlist: boolean;
     watched: boolean;
     favorite: boolean;

@@ -76,17 +76,42 @@ export function mapDetailsToStore(response: Record<string, any>) {
     };
 }
 
-export function getFeedbackKey(movieId: number | null){
+export function getFeedbackKey(movieId: number | null) {
     if (!movieId) return '';
     return `feedback-${movieId}`;
 }
 
-export function updateFeedback(movieId: number | null, value: {rating?: number, comment?: string}){
+export function updateFeedback(movieId: number | null, value: { rating?: number, comment?: string }) {
     if (!movieId) return;
     const parsed = JSON.parse(localStorage.getItem(getFeedbackKey(movieId)) || 'null');
-    const current = { rating: 0, comment: '', ...parsed };
-    const updated = { ...current, ...value };
+    const current = {rating: 0, comment: '', ...parsed};
+    const updated = {...current, ...value};
     localStorage.setItem(getFeedbackKey(movieId), JSON.stringify(updated));
     return updated;
 }
 
+export function saveListIds(ids: number[], key: string) {
+    try {
+        localStorage.setItem(key, JSON.stringify(ids));
+    } catch (error) {
+        console.error('Error saving list IDs:', error);
+    }
+}
+
+export function getListsIds(key: string): number[] {
+    try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return [];
+
+        const parsed: unknown = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        console.error('Error getting list IDs:', error);
+        return [];
+    }
+}
+
+export function updateIds (idsList: number[], userListItem: boolean, userList: string, movieId: number){
+    const updatedIds = userListItem ? idsList.filter((id) => id !== movieId) : [...idsList, movieId];
+    saveListIds(updatedIds, userList);
+}

@@ -6,11 +6,25 @@ import {useState} from "react";
 import {useAppDispatch} from "../../store/hooks.ts";
 import {setFavorite, setWatched, setWatchlist} from "../../store/moviesSlice.ts";
 import {IMG_BASE_URL} from "../../api/tmbd.ts";
+import {useMovieLists} from "../../hooks/useMovieLists.ts";
 
 export const MovieCard = ({movie, onOpenDetails, onOpenTrailer}: MovieCardProps) => {
     const dispatch = useAppDispatch();
     const [isImageLoading, setIsImageLoading] = useState(false);
     const {watchlist, watched, favorite} = movie.userList;
+    const toggleFavorite = useMovieLists('favorite', movie);
+    const toggleWatchlist = useMovieLists('watchlist', movie);
+    const toggleWatchedList = useMovieLists('watched', movie);
+
+    const handleClickFavorite = () => {
+        dispatch(setFavorite(movie.id));
+        toggleFavorite();
+    }
+
+    const handleClickWatchlist = () => {
+        dispatch(setWatchlist([movie.id, !watchlist]));
+        toggleWatchlist();
+    }
 
     return (
         <div
@@ -36,7 +50,7 @@ export const MovieCard = ({movie, onOpenDetails, onOpenTrailer}: MovieCardProps)
                         <Tooltip title={favorite ? "Улюблено" : "Додати в улюблене"}>
                             <button
                                 onClick={(e) => {
-                                    dispatch(setFavorite(movie.id));
+                                    handleClickFavorite()
                                     e.stopPropagation();
                                 }}
                                 className={`p-2 rounded-full backdrop-blur-md transition ${
@@ -50,9 +64,10 @@ export const MovieCard = ({movie, onOpenDetails, onOpenTrailer}: MovieCardProps)
                         <Tooltip title={watchlist ? "В планах" : "Хочу подивитися"}>
                             <button
                                 onClick={(e) => {
-                                    dispatch(setWatchlist([movie.id, !watchlist]));
+                                    handleClickWatchlist();
                                     if (watched) {
                                         dispatch(setWatched([movie.id, false]));
+                                        toggleWatchedList();
                                     }
                                     e.stopPropagation();
                                 }}
