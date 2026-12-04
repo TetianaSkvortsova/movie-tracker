@@ -7,6 +7,7 @@ import {fetchMovies, setFavorite, setWatched, setWatchlist} from "./store/movies
 import {fetchGenres} from "./store/genresSlice.ts";
 import {MovieDetails} from "./components/MovieDetails/MovieDetails.tsx";
 import {Routes, Route} from "react-router";
+import {Navigate} from "react-router";
 import {CatalogPage} from "./pages/CatalogPage/CatalogPage.tsx";
 import {MyListsPage} from "./pages/MyLists/MyListsPage.tsx";
 import {getListsIds} from "./components/utils/utils.ts";
@@ -35,6 +36,7 @@ function App() {
                 <Routes>
                     <Route path="/" element={<CatalogPage/>}/>
                     <Route path="/my-lists" element={<MyListsPage/>}/>
+                    <Route element={<Navigate replace to="/"/>} path="*"/>
                 </Routes>
                 <MovieDetails/>
             </Layout>

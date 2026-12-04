@@ -2,12 +2,17 @@ import {Input, Layout, Menu} from "antd";
 import {SearchOutlined} from "@ant-design/icons";
 import {useAppDispatch} from "../../store/hooks.ts";
 import {fetchMovies, searchMovies, setSearchQuery} from "../../store/moviesSlice.ts";
-import {NavLink} from "react-router";
+import {NavLink, useLocation} from "react-router";
 
 const {Header} = Layout;
+const menuConfig = [
+    { key: 'catalog', path: '/', label: 'Каталог' },
+    { key: 'my-lists', path: '/my-lists', label: 'Мої списки' },
+];
 
 export const AppHeader = () => {
     const dispatch = useAppDispatch();
+    const { pathname } = useLocation();
     const handleSearch = (value: string) => {
         if (value.trim() === '') {
             dispatch(setSearchQuery(''));
@@ -17,6 +22,10 @@ export const AppHeader = () => {
             dispatch(searchMovies({pageNum: 1, searchQuery: value}));
         }
     };
+
+    const activeMenuItem = menuConfig.find((menuItem) => {
+        return menuItem.path === pathname;
+    })
 
     return (
         <>
@@ -52,11 +61,10 @@ export const AppHeader = () => {
                             disabledOverflow={true}
                             style={{borderBottom: 'none', background: 'transparent'}}
                             className="min-w-[300px] font-medium"
-                            defaultSelectedKeys={['catalog']}
-                            items={[
-                                {key: 'catalog', label: <NavLink to="/">Каталог</NavLink>},
-                                {key: 'my-lists', label: <NavLink to="/my-lists">Мої списки</NavLink>},
-                            ]}
+                            selectedKeys={activeMenuItem?.key ? [activeMenuItem.key] : []}
+                            items={menuConfig.map((menuItem) => (
+                                {key: menuItem.key, label: <NavLink to={menuItem.path}>{menuItem.label}</NavLink>}
+                            ))}
                         />
                     </div>
                     <Input.Search
