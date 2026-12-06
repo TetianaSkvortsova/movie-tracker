@@ -5,8 +5,6 @@ import {useState} from "react";
 import {TrailerModal} from "../TrailerModal/TrailerModal.tsx";
 import {applyFiltersAndSorting} from "../utils/utils.ts";
 import {fetchMovies, searchMovies} from "../../store/moviesSlice.ts";
-import {fetchMovieDetails, setIsOpen, setMovieId} from "../../store/detailsSlice.ts";
-import {fetchActors} from "../../store/actorsSlice.ts";
 import {MovieCard} from "../MovieCard/MovieCard.tsx";
 
 const {Title} = Typography;
@@ -24,6 +22,7 @@ export const MoviesGrid = () => {
     const [selectedMovieId, setSelectedMovieId] = useState<number | null>(null);
     const [isTrailerOpen, setIsTrailerOpen] = useState<boolean>(false);
 
+
     const handleOpenTrailer = (movieId: number) => {
         setSelectedMovieId(movieId);
         setIsTrailerOpen(true);
@@ -36,13 +35,6 @@ export const MoviesGrid = () => {
             dispatch(searchMovies({searchQuery, pageNum, isLoadMore}));
         }
     };
-
-    const handleDetails = ({isOpen, movieId}: { isOpen: boolean, movieId: number }) => {
-        dispatch(setIsOpen(isOpen));
-        dispatch(setMovieId(movieId));
-        dispatch(fetchActors());
-        dispatch(fetchMovieDetails());
-    }
 
     if (loading && !movies.length) {
         return <div className="text-center py-10">Завантаження фільмів... ⏳</div>;
@@ -71,7 +63,6 @@ export const MoviesGrid = () => {
                         <Col key={movie.id} xs={12} sm={8} md={6} lg={4}>
                             <MovieCard
                                 movie={movie}
-                                onOpenDetails={handleDetails}
                                 onOpenTrailer={handleOpenTrailer}
                             />
                         </Col>

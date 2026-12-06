@@ -2,9 +2,9 @@ import type {Movie} from "../../types/movie.types.ts";
 import {Button, Col, Rate, Tag, Typography} from "antd";
 import {IMG_BASE_URL} from "../../api/tmbd.ts";
 import {getFeedbackKey, updateFeedback} from "../utils/utils.ts";
-import {fetchMovieDetails, setIsOpen, setMovieId, setUserFeedback} from "../../store/detailsSlice.ts";
-import {fetchActors} from "../../store/actorsSlice.ts";
+import {setUserFeedback} from "../../store/detailsSlice.ts";
 import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
+import {useMovieDetailsModal} from "../../hooks/useMovieDetailsModal.ts";
 
 const {Text} = Typography;
 
@@ -26,16 +26,11 @@ export const WatchedCard = ({movie}: WatchedCardProps) => {
         dispatch(setUserFeedback(updated));
     }
     const activeRating = updatedFeedbackId === movie.id ? updatedRating : rating;
-
     const updatedComment = useAppSelector((state) => (state.details.comment));
     const activeComment = updatedFeedbackId === movie.id ? updatedComment : comment;
 
-    const handleDetails = ({isOpen, movieId}: { isOpen: boolean, movieId: number }) => {
-        dispatch(setIsOpen(isOpen));
-        dispatch(setMovieId(movieId));
-        dispatch(fetchActors());
-        dispatch(fetchMovieDetails());
-    }
+    const handleOpenDetails = useMovieDetailsModal();
+
     return (
         <>
             {movie && (
@@ -69,7 +64,7 @@ export const WatchedCard = ({movie}: WatchedCardProps) => {
                                 <Button
                                     size="small"
                                     onClick={() => {
-                                        handleDetails({isOpen: true, movieId: movie.id})
+                                        handleOpenDetails({isOpen: true, movieId: movie.id})
                                     }}
                                     className="text-xs"
                                 >

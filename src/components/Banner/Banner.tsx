@@ -4,6 +4,7 @@ import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 import {useEffect, useState} from "react";
 import {fetchWeeklyTrends} from "../../store/bannerSlice.ts";
 import {TrailerModal} from "../TrailerModal/TrailerModal.tsx";
+import {useMovieDetailsModal} from "../../hooks/useMovieDetailsModal.ts";
 
 export const Banner = () => {
     const dispatch = useAppDispatch();
@@ -19,6 +20,8 @@ export const Banner = () => {
         dispatch(fetchWeeklyTrends());
     }, [dispatch]);
 
+    const handleOpenDetails = useMovieDetailsModal();
+
     if (loading) {
         return <div className="text-center py-10">Завантаження фільмів... ⏳</div>;
     }
@@ -28,7 +31,8 @@ export const Banner = () => {
     }
 
     return (
-        <div className="relative rounded-2xl overflow-hidden border border-slate-800 shadow-2xl">
+        <div
+            className="relative rounded-2xl overflow-hidden border border-slate-800 shadow-2xl">
             <Carousel
                 autoplay
                 fade={true}
@@ -71,6 +75,7 @@ export const Banner = () => {
                             <Button
                                 size="large"
                                 icon={<Info className="w-5 h-5"/>}
+                                onClick={() => handleOpenDetails({isOpen: true, movieId: movie.id})}
                                 className="mx-6 bg-slate-800/80 border-slate-700 hover:bg-slate-700 text-white h-12 px-6 rounded-xl font-semibold flex items-center"
                             >
                                 Детальніше

@@ -7,14 +7,18 @@ import {useAppDispatch} from "../../store/hooks.ts";
 import {setFavorite, setWatched, setWatchlist} from "../../store/moviesSlice.ts";
 import {IMG_BASE_URL} from "../../api/tmbd.ts";
 import {useMovieLists} from "../../hooks/useMovieLists.ts";
+import {useMovieDetailsModal} from "../../hooks/useMovieDetailsModal.ts";
 
-export const MovieCard = ({movie, onOpenDetails, onOpenTrailer}: MovieCardProps) => {
+export const MovieCard = ({movie, onOpenTrailer}: MovieCardProps) => {
     const dispatch = useAppDispatch();
     const [isImageLoading, setIsImageLoading] = useState(false);
     const {watchlist, watched, favorite} = movie.userList;
+
     const toggleFavorite = useMovieLists('favorite', movie);
     const toggleWatchlist = useMovieLists('watchlist', movie);
     const toggleWatchedList = useMovieLists('watched', movie);
+
+    const handleOpenDetails = useMovieDetailsModal();
 
     const handleClickFavorite = () => {
         dispatch(setFavorite(movie.id));
@@ -28,7 +32,9 @@ export const MovieCard = ({movie, onOpenDetails, onOpenTrailer}: MovieCardProps)
 
     return (
         <div
-            onClick={() => onOpenDetails({isOpen: true, movieId: movie.id})}
+            onClick={() => {
+                handleOpenDetails({isOpen: true, movieId: movie.id})
+            }}
             className="group relative bg-[#1e293b] rounded-xl overflow-hidden border border-slate-800 hover:border-slate-700 transition duration-300 cursor-pointer flex flex-col h-full shadow-lg hover:shadow-2xl hover:-translate-y-1"
         >
             <div className="relative aspect-[2/3] overflow-hidden bg-slate-800">

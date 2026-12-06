@@ -35,6 +35,5 @@ export interface MoviesState {
 
 export interface MovieCardProps {
     movie: Movie;
-    onOpenDetails: (params: { isOpen: boolean; movieId: number }) => void;
     onOpenTrailer: (movieId: number) => void;
 }
