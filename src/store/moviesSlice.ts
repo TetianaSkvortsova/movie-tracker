@@ -76,28 +76,6 @@ const moviesSlice = createSlice({
             state.selectedGenres = [];
             state.minRating = 0;
         },
-        setWatchlist: (state, action) => {
-            const [movieId, inWatchlist] = action.payload;
-            const movieIndex = state.movies.findIndex(movie => movie.id === movieId);
-            if (movieIndex !== -1) {
-                state.movies[movieIndex].userList.watchlist = inWatchlist;
-            }
-        },
-        setWatched: (state, action) => {
-            const [movieId, isWatched] = action.payload;
-            const movieIndex = state.movies.findIndex(movie => movie.id === movieId);
-            if (movieIndex !== -1) {
-                state.movies[movieIndex].userList.watched = isWatched;
-            }
-        },
-        setFavorite: (state, action) => {
-            const movieId = action.payload;
-            const movieIndex = state.movies.findIndex(movie => movie.id === movieId);
-            if (movieIndex !== -1) {
-                const isFavorite = state.movies[movieIndex].userList.favorite;
-                state.movies[movieIndex].userList.favorite = !isFavorite;
-            }
-        },
     },
     extraReducers: (builder) => {
         builder
@@ -141,8 +119,5 @@ export const {
     setGenreFilter,
     setMinRatingFilter,
     resetFilters,
-    setFavorite,
-    setWatchlist,
-    setWatched,
 } = moviesSlice.actions;
 export default moviesSlice.reducer;

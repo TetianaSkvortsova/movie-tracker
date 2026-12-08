@@ -1,18 +1,14 @@
-import type {Movie} from "../../types/movie.types.ts";
 import {Button, Col, Rate, Tag, Typography} from "antd";
 import {IMG_BASE_URL} from "../../api/tmbd.ts";
 import {getFeedbackKey, updateFeedback} from "../utils/utils.ts";
 import {setUserFeedback} from "../../store/detailsSlice.ts";
 import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 import {useMovieDetailsModal} from "../../hooks/useMovieDetailsModal.ts";
+import type {ListCardProps} from "../../types/userList.type.ts";
 
 const {Text} = Typography;
 
-interface WatchedCardProps {
-    movie: Movie;
-}
-
-export const WatchedCard = ({movie}: WatchedCardProps) => {
+export const WatchedCard = ({movie}: ListCardProps) => {
     const dispatch = useAppDispatch();
     const updatedFeedbackId = useAppSelector((state) => (state.details.movieId));
     const updatedRating = useAppSelector((state) => (state.details.userRating));
@@ -28,7 +24,6 @@ export const WatchedCard = ({movie}: WatchedCardProps) => {
     const activeRating = updatedFeedbackId === movie.id ? updatedRating : rating;
     const updatedComment = useAppSelector((state) => (state.details.comment));
     const activeComment = updatedFeedbackId === movie.id ? updatedComment : comment;
-
     const handleOpenDetails = useMovieDetailsModal();
 
     return (

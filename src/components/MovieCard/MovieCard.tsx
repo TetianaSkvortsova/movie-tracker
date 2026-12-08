@@ -1,33 +1,27 @@
-import type {MovieCardProps} from "../../types/movie.types.ts";
+import type {MovieCardProps, MovieListType} from "../../types/movie.types.ts";
 import {Button, Tag, Tooltip} from "antd";
 import {Bookmark, Check, Heart, Play, Star} from "lucide-react";
 import {PosterPlaceholder} from "../PosterPlaceholder/PosterPlaceholder.tsx";
 import {useState} from "react";
-import {useAppDispatch} from "../../store/hooks.ts";
-import {setFavorite, setWatched, setWatchlist} from "../../store/moviesSlice.ts";
+import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 import {IMG_BASE_URL} from "../../api/tmbd.ts";
-import {useMovieLists} from "../../hooks/useMovieLists.ts";
 import {useMovieDetailsModal} from "../../hooks/useMovieDetailsModal.ts";
+import {toggleMovieList} from "../../store/userListsSlice.ts";
+import {showListNotification} from "../utils/utils.ts";
+
 
 export const MovieCard = ({movie, onOpenTrailer}: MovieCardProps) => {
     const dispatch = useAppDispatch();
     const [isImageLoading, setIsImageLoading] = useState(false);
-    const {watchlist, watched, favorite} = movie.userList;
 
-    const toggleFavorite = useMovieLists('favorite', movie);
-    const toggleWatchlist = useMovieLists('watchlist', movie);
-    const toggleWatchedList = useMovieLists('watched', movie);
+    const savedMovie = useAppSelector((state) => state.userLists.userLists.find((m) => m.id === movie.id));
+    const {watchlist, watched, favorite} = savedMovie ? savedMovie.userList : {watchlist: false, watched: false, favorite: false};
 
     const handleOpenDetails = useMovieDetailsModal();
 
-    const handleClickFavorite = () => {
-        dispatch(setFavorite(movie.id));
-        toggleFavorite();
-    }
-
-    const handleClickWatchlist = () => {
-        dispatch(setWatchlist([movie.id, !watchlist]));
-        toggleWatchlist();
+    const handleToggleList = (listType: MovieListType, userList: boolean) => {
+        showListNotification(listType, userList);
+        dispatch(toggleMovieList({movie, listType}));
     }
 
     return (
@@ -56,7 +50,7 @@ export const MovieCard = ({movie, onOpenTrailer}: MovieCardProps) => {
                         <Tooltip title={favorite ? "Улюблено" : "Додати в улюблене"}>
                             <button
                                 onClick={(e) => {
-                                    handleClickFavorite()
+                                    handleToggleList('favorite', favorite);
                                     e.stopPropagation();
                                 }}
                                 className={`p-2 rounded-full backdrop-blur-md transition ${
@@ -70,10 +64,9 @@ export const MovieCard = ({movie, onOpenTrailer}: MovieCardProps) => {
                         <Tooltip title={watchlist ? "В планах" : "Хочу подивитися"}>
                             <button
                                 onClick={(e) => {
-                                    handleClickWatchlist();
+                                    handleToggleList('watchlist', watchlist);
                                     if (watched) {
-                                        dispatch(setWatched([movie.id, false]));
-                                        toggleWatchedList();
+                                        handleToggleList('watched', watched);
                                     }
                                     e.stopPropagation();
                                 }}

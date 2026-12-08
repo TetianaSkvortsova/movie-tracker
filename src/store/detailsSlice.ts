@@ -9,6 +9,8 @@ const initialState: MovieDetails = {
     userRating: 0,
     comment: '',
     details: null,
+    loading: false,
+    error: null,
 }
 
 export const fetchMovieDetails = createAsyncThunk(
@@ -66,6 +68,14 @@ const detailsSlice = createSlice({
         builder
             .addCase(fetchMovieDetails.fulfilled, (state, action) => {
                 state.details = action.payload;
+            })
+            .addCase(fetchMovieDetails.rejected, (state, action) => {
+                state.loading = false;
+                state.error = action.error.message || 'Помилка завантаження';
+            })
+            .addCase(fetchMovieDetails.pending, (state) => {
+                state.loading = true;
+                state.error = null;
             })
     }
 })

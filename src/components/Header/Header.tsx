@@ -1,18 +1,19 @@
-import {Input, Layout, Menu} from "antd";
+import {Badge, Input, Layout, Menu} from "antd";
 import {SearchOutlined} from "@ant-design/icons";
-import {useAppDispatch} from "../../store/hooks.ts";
+import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 import {fetchMovies, searchMovies, setSearchQuery} from "../../store/moviesSlice.ts";
 import {NavLink, useLocation} from "react-router";
+import {Bookmark} from "lucide-react";
 
 const {Header} = Layout;
 const menuConfig = [
-    { key: 'catalog', path: '/', label: 'Каталог' },
-    { key: 'my-lists', path: '/my-lists', label: 'Мої списки' },
+    {key: 'catalog', path: '/', label: 'Каталог'},
+    {key: 'my-lists', path: '/my-lists', label: 'Мої списки'},
 ];
 
 export const AppHeader = () => {
     const dispatch = useAppDispatch();
-    const { pathname } = useLocation();
+    const {pathname} = useLocation();
     const handleSearch = (value: string) => {
         if (value.trim() === '') {
             dispatch(setSearchQuery(''));
@@ -26,6 +27,8 @@ export const AppHeader = () => {
     const activeMenuItem = menuConfig.find((menuItem) => {
         return menuItem.path === pathname;
     })
+
+    const myListAmount = useAppSelector((state) => (state.userLists.userLists.length));
 
     return (
         <>
@@ -63,7 +66,20 @@ export const AppHeader = () => {
                             className="min-w-[300px] font-medium"
                             selectedKeys={activeMenuItem?.key ? [activeMenuItem.key] : []}
                             items={menuConfig.map((menuItem) => (
-                                {key: menuItem.key, label: <NavLink to={menuItem.path}>{menuItem.label}</NavLink>}
+                                {
+                                    key: menuItem.key,
+                                    label: (
+                                        <NavLink to={menuItem.path}>
+                                            {menuItem.key === 'my-lists' ?
+                                                <Badge count={myListAmount} offset={[10, 0]} size="small">
+                                                    <span>{menuItem.label}</span>
+                                                </Badge> :
+                                                <span>{menuItem.label}</span>
+                                            }
+                                        </NavLink>
+                                    ),
+                                    icon: <Bookmark className="w-4 h-4" />
+                                }
                             ))}
                         />
                     </div>

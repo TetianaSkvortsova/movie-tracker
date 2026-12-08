@@ -1,11 +1,12 @@
-import {createRoot} from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
-import {ConfigProvider, theme} from "antd";
+import {createRoot} from 'react-dom/client';
+import './index.css';
+import App from './App.tsx';
+import {theme, ConfigProvider, App as AntdApp} from 'antd';
 import {APP_COLORS} from "./theme/colors.ts";
 import {Provider} from "react-redux";
 import {store} from "./store/store.ts";
 import {BrowserRouter} from "react-router";
+import {AntdFeedbackBridge} from "./components/AntdFeedbackBridge/AntdFeedbackBridge.tsx";
 
 createRoot(document.getElementById('root')!).render(
     <ConfigProvider
@@ -24,7 +25,10 @@ createRoot(document.getElementById('root')!).render(
     >
         <Provider store={store}>
             <BrowserRouter basename={'/TetianaSkvortsova/'}>
-                <App/>
+                <AntdApp>
+                    <AntdFeedbackBridge />
+                    <App/>
+                </AntdApp>
             </BrowserRouter>
         </Provider>
     </ConfigProvider>

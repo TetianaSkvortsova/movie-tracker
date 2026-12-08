@@ -1,34 +1,24 @@
-import type {Movie} from "../../types/movie.types.ts";
 import {Button, Col, Typography} from "antd";
 import {IMG_BASE_URL} from "../../api/tmbd.ts";
 import {Check} from "lucide-react";
-import {setWatched, setWatchlist} from "../../store/moviesSlice.ts";
+import {toggleMovieList} from "../../store/userListsSlice.ts";
+import {showListNotification} from "../utils/utils.ts";
+import type {MovieListType} from "../../types/movie.types.ts";
 import {useAppDispatch} from "../../store/hooks.ts";
-import {useMovieLists} from "../../hooks/useMovieLists.ts";
+import type {ListCardProps} from "../../types/userList.type.ts";
 
 const {Text} = Typography;
 
-interface WatchlistCardProps {
-    movie: Movie;
-}
-export const WatchlistCard = ({movie}: WatchlistCardProps) => {
+export const WatchlistCard = ({movie}: ListCardProps) => {
     const dispatch = useAppDispatch();
-    const toggleWatchlist = useMovieLists('watchlist', movie);
-    const toggleWatchedList = useMovieLists('watched', movie);
+    const {watchlist, watched} = movie.userList;
 
-    const handleClickWatchedList = () => {
+    const handleToggleList = (listType: MovieListType, userList: boolean) => {
         if (!movie.id) return;
-        dispatch(setWatchlist([movie.id, false]));
-        dispatch(setWatched([movie.id, true]));
-        toggleWatchedList();
-        toggleWatchlist();
+        showListNotification(listType, userList);
+        dispatch(toggleMovieList({movie, listType}));
     }
 
-    const handleClickWatchlist = () => {
-        if (!movie.id) return;
-        dispatch(setWatchlist([movie.id, false]));
-        toggleWatchlist();
-    }
     return (
         <>
             {movie && (
@@ -47,7 +37,8 @@ export const WatchlistCard = ({movie}: WatchlistCardProps) => {
                                     size="small"
                                     icon={<Check className="w-3.5 h-3.5" />}
                                     onClick={(e) => {
-                                        handleClickWatchedList();
+                                        handleToggleList('watchlist', watchlist);
+                                        handleToggleList('watched', watched);
                                         e.stopPropagation();
                                     }}
                                     className="!bg-transparent !border-emerald-500 !text-emerald-500 hover:!bg-emerald-600 hover:!border-emerald-600 hover:!text-white text-xs"
@@ -57,7 +48,7 @@ export const WatchlistCard = ({movie}: WatchlistCardProps) => {
                                 <Button
                                     size="small"
                                     onClick={(e) => {
-                                        handleClickWatchlist();
+                                        handleToggleList('watchlist', watchlist);
                                         e.stopPropagation();
                                     }}
                                     className="!bg-transparent !border-red-500 !text-red-500 hover:!bg-red-600 hover:!border-red-600 hover:!text-white text-xs"

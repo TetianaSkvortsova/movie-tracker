@@ -1,14 +1,10 @@
 import {Col, Typography} from "antd";
-import type {Movie} from "../../types/movie.types.ts";
 import {IMG_BASE_URL} from "../../api/tmbd.ts";
+import type {ListCardProps} from "../../types/userList.type.ts";
 
 const {Text} = Typography;
 
-interface FavoriteCardProps {
-    movie: Movie;
-}
-
-export const FavoriteCard = ({movie}: FavoriteCardProps) => {
+export const FavoriteCard = ({movie}: ListCardProps) => {
     return (
         <>
             {movie && (

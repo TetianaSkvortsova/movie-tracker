@@ -7,4 +7,6 @@ export type Actor = {
 
 export interface ActorsState {
     actors: Actor[];
+    loading: boolean;
+    error: string | null;
 }

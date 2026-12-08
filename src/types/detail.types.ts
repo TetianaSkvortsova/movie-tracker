@@ -16,4 +16,6 @@ export interface MovieDetails {
     userRating: number;
     comment: string;
     details: DetailsState | null;
+    loading: boolean;
+    error: string | null;
 }

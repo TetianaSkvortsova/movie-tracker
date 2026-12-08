@@ -3,25 +3,18 @@ import {Film} from "lucide-react";
 import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 import {useState} from "react";
 import {TrailerModal} from "../TrailerModal/TrailerModal.tsx";
-import {applyFiltersAndSorting} from "../utils/utils.ts";
 import {fetchMovies, searchMovies} from "../../store/moviesSlice.ts";
 import {MovieCard} from "../MovieCard/MovieCard.tsx";
+import {selectFilteredAndSortedMovies} from "../../store/selectors/moviesSelectors.ts";
 
 const {Title} = Typography;
 
 export const MoviesGrid = () => {
     const dispatch = useAppDispatch();
-    const movies = useAppSelector((state) => {
-        return applyFiltersAndSorting(state.movies?.movies, {
-            sortBy: state.movies?.sortBy || 'voteAverage',
-            selectedGenres: state.movies?.selectedGenres || [],
-            minRating: state.movies?.minRating || 0,
-        });
-    });
+    const movies = useAppSelector(selectFilteredAndSortedMovies);
     const {loading, error, page, totalResults, searchQuery} = useAppSelector((state) => state.movies);
     const [selectedMovieId, setSelectedMovieId] = useState<number | null>(null);
     const [isTrailerOpen, setIsTrailerOpen] = useState<boolean>(false);
-
 
     const handleOpenTrailer = (movieId: number) => {
         setSelectedMovieId(movieId);

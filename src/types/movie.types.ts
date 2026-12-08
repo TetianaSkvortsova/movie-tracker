@@ -16,7 +16,6 @@ export interface Movie {
     releaseDate: string;
     voteAverage: number;
     genre: Genre;
-    userList: UserList;
 }
 
 export interface MoviesState {

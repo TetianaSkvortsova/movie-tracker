@@ -2,10 +2,11 @@ import {Button, Drawer, Rate, Tag, Typography, Input, Avatar} from "antd";
 import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 import {getUserFeedback, setIsOpen, setUserFeedback} from "../../store/detailsSlice.ts";
 import {Calendar, Clock, Star, Bookmark, Check, Heart, MessageSquare} from "lucide-react";
-import {setFavorite, setWatched, setWatchlist} from "../../store/moviesSlice.ts";
 import {useEffect} from "react";
-import {updateFeedback} from "../utils/utils.ts";
-import {useMovieLists} from "../../hooks/useMovieLists.ts";
+import {showListNotification, updateFeedback} from "../utils/utils.ts";
+import {toggleMovieList} from "../../store/userListsSlice.ts";
+import type {MovieListType} from "../../types/movie.types.ts";
+import {selectMovieById} from "../../store/selectors/selectMovieById.ts";
 
 const {Text} = Typography;
 
@@ -20,42 +21,31 @@ export const MovieDetails = () => {
         dispatch(getUserFeedback(movieId));
     }, [movieId]);
 
-    const movies = useAppSelector((state) => {
-        return state.movies.movies;
+    const savedMovie = useAppSelector((state) => {
+        return state.userLists.userLists.find((movie) => movie.id === movieId)
     });
 
-    const movie = movies.find((movie) => movie.id === movieId);
-    const {watchlist, watched, favorite} = movie ? movie.userList : {watchlist: false, watched: false, favorite: false};
+    const movie = useAppSelector(state => selectMovieById(state, Number(movieId)));
+
+    const {watchlist, watched, favorite} = savedMovie ? savedMovie.userList : {
+        watchlist: false,
+        watched: false,
+        favorite: false
+    };
 
     const cast = useAppSelector((state) => {
         return state.actors.actors;
     });
-
-    const toggleFavorite = useMovieLists('favorite', movie);
-    const toggleWatchlist = useMovieLists('watchlist', movie);
-    const toggleWatchedList = useMovieLists('watched', movie);
 
     const handleFeedbackChange = (movieId: number, value: { rating?: number, comment?: string }) => {
         const updated = updateFeedback(movieId, value);
         dispatch(setUserFeedback(updated));
     }
 
-    const handleClickFavorite = () => {
+    const handleToggleList = (listType: MovieListType, userList: boolean) => {
         if (!movieId || !movie) return;
-        dispatch(setFavorite(movieId));
-        toggleFavorite();
-    }
-
-    const handleClickWatchlist = () => {
-        if (!movieId) return;
-        dispatch(setWatchlist([movieId, !watchlist]));
-        toggleWatchlist();
-    }
-
-    const handleClickWatchedList = () => {
-        if (!movieId) return;
-        dispatch(setWatched([movieId, !watched]));
-        toggleWatchedList();
+        dispatch(toggleMovieList({movie, listType}));
+        showListNotification(listType, userList);
     }
 
     return (
@@ -118,10 +108,9 @@ export const MovieDetails = () => {
                                     icon={<Bookmark className="w-4 h-4"/>}
                                     onClick={() => {
                                         if (!movieId) return;
-                                        handleClickWatchlist();
+                                        handleToggleList('watchlist', watchlist);
                                         if (watched) {
-                                            dispatch(setWatched([movieId, false]));
-                                            toggleWatchedList();
+                                            handleToggleList('watched', watched);
                                         }
                                     }}
                                     className="rounded-lg text-xs"
@@ -133,10 +122,9 @@ export const MovieDetails = () => {
                                     icon={<Check className="w-4 h-4"/>}
                                     onClick={() => {
                                         if (!movieId) return;
-                                        handleClickWatchedList();
+                                        handleToggleList('watched', watched);
                                         if (watchlist) {
-                                            dispatch(setWatchlist([movieId, false]));
-                                            toggleWatchlist();
+                                            handleToggleList('watchlist', watchlist);
                                         }
                                     }}
                                     className="rounded-lg text-xs"
@@ -148,8 +136,7 @@ export const MovieDetails = () => {
                                     danger
                                     icon={<Heart className="w-4 h-4"/>}
                                     onClick={() => {
-                                        if (!movie) return null;
-                                        handleClickFavorite();
+                                        handleToggleList('favorite', favorite);
                                     }}
                                     className="rounded-lg text-xs"
                                 >

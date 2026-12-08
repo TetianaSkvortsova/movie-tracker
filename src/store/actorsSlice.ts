@@ -4,7 +4,9 @@ import type {ActorsState} from "../types/actor.types.ts";
 import type {MovieDetails} from "../types/detail.types.ts";
 
 const initialState: ActorsState = {
-   actors: [],
+    actors: [],
+    loading: false,
+    error: null,
 };
 
 export const fetchActors = createAsyncThunk(
@@ -21,7 +23,6 @@ const actorsSlice = createSlice({
     name: 'actors',
     initialState,
     reducers: {},
-
     extraReducers: (builder) => {
         builder
             .addCase(fetchActors.fulfilled, (state, action) => {
@@ -31,6 +32,14 @@ const actorsSlice = createSlice({
                     avatarPath: actor.profile_path ? `https://image.tmdb.org/t/p/w500${actor.profile_path}` : '',
                     character: actor.character,
                 }));
+            })
+            .addCase(fetchActors.rejected, (state, action) => {
+                state.loading = false;
+                state.error = action.error.message || 'Помилка завантаження';
+            })
+            .addCase(fetchActors.pending, (state) => {
+                state.loading = true;
+                state.error = null;
             })
     }
 })

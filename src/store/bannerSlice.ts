@@ -2,6 +2,7 @@ import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import {tmdbApi} from "../api/tmbd.ts";
 import type {BannerState} from "../types/banner.types.ts";
 import {mapBannerMoviesToStore} from "../components/utils/utils.ts";
+import type {GenreState} from "../types/genre.types.ts";
 
 const initialBannerState: BannerState = {
     bannerMovies: [],
@@ -11,9 +12,11 @@ const initialBannerState: BannerState = {
 
 export const fetchWeeklyTrends = createAsyncThunk(
     'bannerMovies/fetchWeeklyTrends',
-    async () => {
+    async (_, {getState}) => {
         const weeklyTrends = await tmdbApi.get('/trending/movie/week');
-        return mapBannerMoviesToStore(weeklyTrends.data.results);
+        const genresState = getState() as { genres: GenreState };
+        const genresList = genresState.genres.genres;
+        return mapBannerMoviesToStore(weeklyTrends.data.results, genresList);
     }
 );
 

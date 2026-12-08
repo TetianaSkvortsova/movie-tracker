@@ -1,6 +1,10 @@
 import type {Movie, MoviesState} from "../../types/movie.types.ts";
 import type {Genre} from "../../types/genre.types.ts";
+import {LIST_MESSAGES} from "../../constants/constants.ts";
+import type {SavedCard} from "../../types/userList.type.ts";
+import {notificationApi} from "../AntdFeedbackBridge/AntdFeedbackBridge.tsx";
 
+const USER_LISTS_STORAGE_KEY = 'userLists';
 export type SortBy = 'voteAverage' | 'releaseDate' | 'title';
 export type FilterAndSortOptions = Pick<MoviesState, 'sortBy' | 'selectedGenres' | 'minRating'>;
 
@@ -54,11 +58,12 @@ export function mapMovieToStore(response: Record<string, any>[], genres: Genre[]
     }));
 }
 
-export function mapBannerMoviesToStore(response: Record<string, any>[]) {
+export function mapBannerMoviesToStore(response: Record<string, any>[], genres: Genre[]) {
     return response.map((movie) => ({
         ...formatBaseMovie(movie),
         overview: movie.overview,
         backdropPath: movie.backdrop_path,
+        genre: genres.find((genre) => genre.id === movie.genre_ids?.[0]) || {id: 0, name: 'Інше'},
     }))
 }
 
@@ -90,28 +95,27 @@ export function updateFeedback(movieId: number | null, value: { rating?: number,
     return updated;
 }
 
-export function saveListIds(ids: number[], key: string) {
+export function showListNotification(listType: keyof typeof LIST_MESSAGES, isAdded: boolean) {
+    const actionKey = !isAdded ? 'add' : 'delete';
+    notificationApi?.info({title: LIST_MESSAGES[listType][actionKey]});
+}
+
+export function saveUserLists(lists: SavedCard[]) {
     try {
-        localStorage.setItem(key, JSON.stringify(ids));
+        localStorage.setItem(USER_LISTS_STORAGE_KEY, JSON.stringify(lists));
     } catch (error) {
-        console.error('Error saving list IDs:', error);
+        console.error('Error saving user lists:', error);
     }
 }
 
-export function getListsIds(key: string): number[] {
+export function loadUserLists(): SavedCard[] {
     try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return [];
-
-        const parsed: unknown = JSON.parse(raw);
+        const data = localStorage.getItem(USER_LISTS_STORAGE_KEY);
+        if (!data) return [];
+        const parsed = JSON.parse(data);
         return Array.isArray(parsed) ? parsed : [];
     } catch (error) {
-        console.error('Error getting list IDs:', error);
+        console.error('Error loading user lists:', error);
         return [];
     }
-}
-
-export function updateIds (idsList: number[], userListItem: boolean, userList: string, movieId: number){
-    const updatedIds = userListItem ? idsList.filter((id) => id !== movieId) : [...idsList, movieId];
-    saveListIds(updatedIds, userList);
 }

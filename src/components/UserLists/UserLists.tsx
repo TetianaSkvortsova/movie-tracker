@@ -6,10 +6,12 @@ import {WatchlistCard} from "../WatchlistCard/WatchlistCard.tsx";
 import {WatchedCard} from "../WatchedCard/WatchedCard.tsx";
 
 export const UserLists = () => {
-    const movies = useAppSelector(state => state.movies.movies);
+    const movies = useAppSelector(state => state.userLists.userLists);
+
     const watchlist = movies.filter((movie) => movie.userList.watchlist);
     const watched = movies.filter((movie) => movie.userList.watched);
     const favorites = movies.filter((movie) => movie.userList.favorite);
+
     return (
         <div>
             <Tabs
