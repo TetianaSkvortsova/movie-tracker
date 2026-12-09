@@ -1,8 +1,6 @@
 import type {Movie, MoviesState} from "../../types/movie.types.ts";
 import type {Genre} from "../../types/genre.types.ts";
-import {LIST_MESSAGES} from "../../constants/constants.ts";
 import type {SavedCard} from "../../types/userList.type.ts";
-import {notificationApi} from "../AntdFeedbackBridge/AntdFeedbackBridge.tsx";
 
 const USER_LISTS_STORAGE_KEY = 'userLists';
 export type SortBy = 'voteAverage' | 'releaseDate' | 'title';
@@ -93,11 +91,6 @@ export function updateFeedback(movieId: number | null, value: { rating?: number,
     const updated = {...current, ...value};
     localStorage.setItem(getFeedbackKey(movieId), JSON.stringify(updated));
     return updated;
-}
-
-export function showListNotification(listType: keyof typeof LIST_MESSAGES, isAdded: boolean) {
-    const actionKey = !isAdded ? 'add' : 'delete';
-    notificationApi?.info({title: LIST_MESSAGES[listType][actionKey]});
 }
 
 export function saveUserLists(lists: SavedCard[]) {

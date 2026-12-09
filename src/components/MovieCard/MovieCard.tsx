@@ -7,12 +7,13 @@ import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 import {IMG_BASE_URL} from "../../api/tmbd.ts";
 import {useMovieDetailsModal} from "../../hooks/useMovieDetailsModal.ts";
 import {toggleMovieList} from "../../store/userListsSlice.ts";
-import {showListNotification} from "../utils/utils.ts";
+import {useListNotification} from "../../hooks/useListNotification.ts";
 
 
 export const MovieCard = ({movie, onOpenTrailer}: MovieCardProps) => {
     const dispatch = useAppDispatch();
     const [isImageLoading, setIsImageLoading] = useState(false);
+    const showListNotification = useListNotification();
 
     const savedMovie = useAppSelector((state) => state.userLists.userLists.find((m) => m.id === movie.id));
     const {watchlist, watched, favorite} = savedMovie ? savedMovie.userList : {watchlist: false, watched: false, favorite: false};

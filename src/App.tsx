@@ -16,12 +16,11 @@ function App() {
     const dispatch = useAppDispatch();
 
     useEffect(() => {
-        const loadData = async () => {
+        (async () => {
             await dispatch(fetchGenres());
             dispatch(fetchWeeklyTrends());
             dispatch(fetchMovies({pageNum: 1, isLoadMore: false}));
-        };
-        loadData();
+        })();
     }, [dispatch]);
 
     return (

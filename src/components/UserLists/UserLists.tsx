@@ -4,13 +4,13 @@ import {useAppSelector} from "../../store/hooks.ts";
 import {FavoriteCard} from "../FavoriteCard/FavoriteCard.tsx";
 import {WatchlistCard} from "../WatchlistCard/WatchlistCard.tsx";
 import {WatchedCard} from "../WatchedCard/WatchedCard.tsx";
+import {selectFavorites, selectWatched, selectWatchlist} from "../../store/selectors/selectUserLists.ts";
 
 export const UserLists = () => {
-    const movies = useAppSelector(state => state.userLists.userLists);
 
-    const watchlist = movies.filter((movie) => movie.userList.watchlist);
-    const watched = movies.filter((movie) => movie.userList.watched);
-    const favorites = movies.filter((movie) => movie.userList.favorite);
+    const watchlist = useAppSelector(selectWatchlist);
+    const watched = useAppSelector(selectWatched);
+    const favorites = useAppSelector(selectFavorites);
 
     return (
         <div>

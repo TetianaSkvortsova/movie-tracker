@@ -3,10 +3,11 @@ import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 import {getUserFeedback, setIsOpen, setUserFeedback} from "../../store/detailsSlice.ts";
 import {Calendar, Clock, Star, Bookmark, Check, Heart, MessageSquare} from "lucide-react";
 import {useEffect} from "react";
-import {showListNotification, updateFeedback} from "../utils/utils.ts";
+import {updateFeedback} from "../utils/utils.ts";
 import {toggleMovieList} from "../../store/userListsSlice.ts";
 import type {MovieListType} from "../../types/movie.types.ts";
 import {selectMovieById} from "../../store/selectors/selectMovieById.ts";
+import {useListNotification} from "../../hooks/useListNotification.ts";
 
 const {Text} = Typography;
 
@@ -36,6 +37,7 @@ export const MovieDetails = () => {
     const cast = useAppSelector((state) => {
         return state.actors.actors;
     });
+    const showListNotification = useListNotification();
 
     const handleFeedbackChange = (movieId: number, value: { rating?: number, comment?: string }) => {
         const updated = updateFeedback(movieId, value);

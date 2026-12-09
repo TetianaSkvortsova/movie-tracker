@@ -6,7 +6,6 @@ import {APP_COLORS} from "./theme/colors.ts";
 import {Provider} from "react-redux";
 import {store} from "./store/store.ts";
 import {BrowserRouter} from "react-router";
-import {AntdFeedbackBridge} from "./components/AntdFeedbackBridge/AntdFeedbackBridge.tsx";
 
 createRoot(document.getElementById('root')!).render(
     <ConfigProvider
@@ -26,7 +25,6 @@ createRoot(document.getElementById('root')!).render(
         <Provider store={store}>
             <BrowserRouter basename={'/TetianaSkvortsova/'}>
                 <AntdApp>
-                    <AntdFeedbackBridge />
                     <App/>
                 </AntdApp>
             </BrowserRouter>

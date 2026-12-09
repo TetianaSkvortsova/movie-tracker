@@ -75,7 +75,7 @@ export const Banner = () => {
                             <Button
                                 size="large"
                                 icon={<Info className="w-5 h-5"/>}
-                                onClick={() => handleOpenDetails(movie.id)}
+                                onClick={() => handleOpenDetails({isOpen: true, movieId: movie.id})}
                                 className="mx-6 bg-slate-800/80 border-slate-700 hover:bg-slate-700 text-white h-12 px-6 rounded-xl font-semibold flex items-center"
                             >
                                 Детальніше

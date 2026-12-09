@@ -2,16 +2,17 @@ import {Button, Col, Typography} from "antd";
 import {IMG_BASE_URL} from "../../api/tmbd.ts";
 import {Check} from "lucide-react";
 import {toggleMovieList} from "../../store/userListsSlice.ts";
-import {showListNotification} from "../utils/utils.ts";
 import type {MovieListType} from "../../types/movie.types.ts";
 import {useAppDispatch} from "../../store/hooks.ts";
 import type {ListCardProps} from "../../types/userList.type.ts";
+import {useListNotification} from "../../hooks/useListNotification.ts";
 
 const {Text} = Typography;
 
 export const WatchlistCard = ({movie}: ListCardProps) => {
     const dispatch = useAppDispatch();
     const {watchlist, watched} = movie.userList;
+    const showListNotification = useListNotification();
 
     const handleToggleList = (listType: MovieListType, userList: boolean) => {
         if (!movie.id) return;
