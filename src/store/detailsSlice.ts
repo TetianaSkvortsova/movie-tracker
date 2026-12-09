@@ -68,12 +68,14 @@ const detailsSlice = createSlice({
         builder
             .addCase(fetchMovieDetails.fulfilled, (state, action) => {
                 state.details = action.payload;
+                state.loading = false;
             })
             .addCase(fetchMovieDetails.rejected, (state, action) => {
                 state.loading = false;
                 state.error = action.error.message || 'Помилка завантаження';
             })
             .addCase(fetchMovieDetails.pending, (state) => {
+                state.details = null;
                 state.loading = true;
                 state.error = null;
             })

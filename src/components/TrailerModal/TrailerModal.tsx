@@ -15,10 +15,13 @@ export const TrailerModal = ({ movieId, visible, onClose }: TrailerModalProps) =
     useEffect(() => {
         if (!movieId || !visible) return;
 
-        const fetchTrailer = async () => {
+        const controller = new AbortController();
+
+        (async () => {
+            setTrailerKey(null);
             setLoading(true);
             try {
-                const { data } = await tmdbApi.get(`/movie/${movieId}/videos`);
+                const { data } = await tmdbApi.get(`/movie/${movieId}/videos`, {signal: controller.signal});
                 const trailer = data.results.find(
                     (vid: {site:string, type: string}) => vid.site === "YouTube" && vid.type === "Trailer"
                 ) || data.results.find((vid: {site:string}) => vid.site === "YouTube");
@@ -28,11 +31,11 @@ export const TrailerModal = ({ movieId, visible, onClose }: TrailerModalProps) =
                 console.error("Помилка завантаження трейлера:", err);
                 setTrailerKey(null);
             } finally {
-                setLoading(false);
+                if (!controller.signal.aborted) setLoading(false);
             }
-        };
+        })();
 
-        fetchTrailer().catch((err) => console.error(err));
+        return () => controller.abort();
     }, [movieId, visible]);
 
     return (

@@ -26,6 +26,7 @@ const actorsSlice = createSlice({
     extraReducers: (builder) => {
         builder
             .addCase(fetchActors.fulfilled, (state, action) => {
+                state.loading = false;
                 state.actors = action.payload.map((actor: Record<string, any>) => ({
                     id: actor.id,
                     name: actor.name,
@@ -38,6 +39,7 @@ const actorsSlice = createSlice({
                 state.error = action.error.message || 'Помилка завантаження';
             })
             .addCase(fetchActors.pending, (state) => {
+                state.actors = [];
                 state.loading = true;
                 state.error = null;
             })

@@ -1,4 +1,4 @@
-import {Button, Drawer, Rate, Tag, Typography, Input, Avatar} from "antd";
+import {Button, Drawer, Rate, Tag, Typography, Input, Avatar, Spin} from "antd";
 import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 import {getUserFeedback, setIsOpen, setUserFeedback} from "../../store/detailsSlice.ts";
 import {Calendar, Clock, Star, Bookmark, Check, Heart, MessageSquare} from "lucide-react";
@@ -13,7 +13,7 @@ const {Text} = Typography;
 export const MovieDetails = () => {
     const dispatch = useAppDispatch();
 
-    const {movieId, comment, isOpen, userRating, details: selectedMovie} = useAppSelector((state) => {
+    const {movieId, comment, isOpen, userRating, details: selectedMovie, loading} = useAppSelector((state) => {
         return state.details
     })
 
@@ -60,7 +60,18 @@ export const MovieDetails = () => {
                 className="movie-details-drawer"
                 styles={{body: {padding: 0, backgroundColor: '#0f172a'}}}
             >
-                {selectedMovie && (
+                {loading ? (
+                    <div
+                        style={{
+                            height: "100%",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                        }}
+                    >
+                        <Spin size="large" />
+                    </div>
+                ) : selectedMovie ? (
                     <div className="relative text-white min-h-full pb-12">
                         <div className="relative h-72 w-full overflow-hidden">
                             <img
@@ -197,7 +208,7 @@ export const MovieDetails = () => {
                             </div>
                         </div>
                     </div>
-                )}
+                ) : null}
             </Drawer>
         </div>
     );

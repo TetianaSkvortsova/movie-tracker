@@ -10,6 +10,7 @@ import {Routes, Route} from "react-router";
 import {Navigate} from "react-router";
 import {CatalogPage} from "./pages/CatalogPage/CatalogPage.tsx";
 import {MyListsPage} from "./pages/MyLists/MyListsPage.tsx";
+import {fetchWeeklyTrends} from "./store/bannerSlice.ts";
 
 function App() {
     const dispatch = useAppDispatch();
@@ -17,7 +18,8 @@ function App() {
     useEffect(() => {
         const loadData = async () => {
             await dispatch(fetchGenres());
-            await dispatch(fetchMovies({pageNum: 1, isLoadMore: false}));
+            dispatch(fetchWeeklyTrends());
+            dispatch(fetchMovies({pageNum: 1, isLoadMore: false}));
         };
         loadData();
     }, [dispatch]);
