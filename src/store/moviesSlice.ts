@@ -1,9 +1,9 @@
-import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
+import { createSlice} from "@reduxjs/toolkit";
 import {tmdbApi} from "../api/tmbd.ts";
-import type {GenreState} from "../types/genre.types.ts";
 import {mapMovieToStore} from "../components/utils/utils.ts";
 import type {MoviesState} from "../types/movie.types.ts";
 import {DEFAULT_ERROR_MESSAGE} from "../constants/constants.ts";
+import {createAppAsyncThunk} from "./hooks.ts";
 
 const initialState: MoviesState = {
     movies: [],
@@ -18,7 +18,7 @@ const initialState: MoviesState = {
     page: 1,
     totalResults: 0,
 }
-export const fetchMovies = createAsyncThunk(
+export const fetchMovies = createAppAsyncThunk(
     'movies/fetchMovies',
     async ({pageNum}: { pageNum: number; isLoadMore?: boolean }, {getState}) => {
         const response = await tmdbApi.get('/movie/top_rated', {
@@ -27,7 +27,7 @@ export const fetchMovies = createAsyncThunk(
                 page: pageNum,
             }
         });
-        const genresState = getState() as { genres: GenreState };
+        const genresState = getState();
         const genresList = genresState.genres.genres;
         return {
             movies: mapMovieToStore(response.data.results, genresList),
@@ -35,7 +35,7 @@ export const fetchMovies = createAsyncThunk(
         }
     })
 
-export const searchMovies = createAsyncThunk(
+export const searchMovies = createAppAsyncThunk(
     'movies/searchMovies',
     async ({pageNum, searchQuery}: { pageNum: number; isLoadMore?: boolean, searchQuery: string }, {getState}) => {
         if (!searchQuery.trim()) {
@@ -48,7 +48,7 @@ export const searchMovies = createAsyncThunk(
                 page: pageNum,
             },
         });
-        const state = getState() as { genres: GenreState };
+        const state = getState();
         const genresList = state.genres.genres;
         return {
             movies: mapMovieToStore(response.data.results, genresList),

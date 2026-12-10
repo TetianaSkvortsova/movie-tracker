@@ -1,8 +1,9 @@
-import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
+import {createSlice} from "@reduxjs/toolkit";
 import {tmdbApi} from "../api/tmbd.ts";
 import {getFeedbackKey, mapDetailsToStore} from "../components/utils/utils.ts";
 import type {MovieDetails} from "../types/detail.types.ts";
 import {DEFAULT_ERROR_MESSAGE} from "../constants/constants.ts";
+import {createAppAsyncThunk} from "./hooks.ts";
 
 const initialState: MovieDetails = {
     isOpen: false,
@@ -14,10 +15,10 @@ const initialState: MovieDetails = {
     error: null,
 }
 
-export const fetchMovieDetails = createAsyncThunk(
+export const fetchMovieDetails = createAppAsyncThunk(
     'details/fetchMovieDetails',
     async (_, {getState}) => {
-        const store = getState() as { details: MovieDetails };
+        const store = getState();
         const movieId = store.details.movieId;
 
         const response = await tmdbApi.get(`/movie/${movieId}`);

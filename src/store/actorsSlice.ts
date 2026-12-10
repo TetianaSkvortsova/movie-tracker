@@ -1,8 +1,8 @@
-import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
+import {createSlice} from "@reduxjs/toolkit";
 import {tmdbApi} from "../api/tmbd.ts";
 import type {ActorsState} from "../types/actor.types.ts";
-import type {MovieDetails} from "../types/detail.types.ts";
 import {DEFAULT_ERROR_MESSAGE} from "../constants/constants.ts";
+import {createAppAsyncThunk} from "./hooks.ts";
 
 const initialState: ActorsState = {
     actors: [],
@@ -10,10 +10,10 @@ const initialState: ActorsState = {
     error: null,
 };
 
-export const fetchActors = createAsyncThunk(
+export const fetchActors = createAppAsyncThunk(
     'actors/fetchActors',
     async (_, {getState}) => {
-        const store = getState() as { details: MovieDetails };
+        const store = getState();
         const movieId = store.details.movieId;
         const response = await tmdbApi.get(`/movie/${movieId}/credits`);
         return response.data.cast.slice(0, 4);
