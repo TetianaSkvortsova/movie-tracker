@@ -65,7 +65,9 @@ export const MoviesGrid = () => {
                 })}
             </Row>
             <div className="flex flex-col justify-center items-center mt-8">
-                <Button onClick={() => handleSetPage({pageNum: page + 1, isLoadMore: true})}>Показати ще</Button>
+                <Button
+                    disabled={page >= TMDB_PAGE_AMOUNT}
+                    onClick={() => handleSetPage({pageNum: page + 1, isLoadMore: true})}>Показати ще</Button>
                 <div className="mt-8 flex justify-center">
                     <Pagination
                         current={page}
