@@ -23,7 +23,7 @@ createRoot(document.getElementById('root')!).render(
         }}
     >
         <Provider store={store}>
-            <HashRouter basename={'/movie-tracker/'}>
+            <HashRouter>
                 <AntdApp>
                     <App/>
                 </AntdApp>
