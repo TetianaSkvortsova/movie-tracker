@@ -1,6 +1,7 @@
 import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import {tmdbApi} from "../api/tmbd.ts";
 import type {GenreState} from "../types/genre.types.ts";
+import {DEFAULT_ERROR_MESSAGE} from "../constants/constants.ts";
 
 const initialState: GenreState = {
     genres: [],
@@ -27,7 +28,7 @@ const genresSlice = createSlice({
             })
             .addCase(fetchGenres.rejected, (state, action) => {
                 state.loading = false;
-                state.error = action.error.message || 'Помилка завантаження';
+                state.error = action.error.message || DEFAULT_ERROR_MESSAGE;
             })
             .addCase(fetchGenres.fulfilled, (state, action) => {
                 state.genres = action.payload;

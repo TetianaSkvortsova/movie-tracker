@@ -12,3 +12,5 @@ export const LIST_MESSAGES = {
         delete: 'Вилучено зі списку «Переглянуто»'
     },
 } as const;
+
+export const DEFAULT_ERROR_MESSAGE = 'Помилка завантаження';

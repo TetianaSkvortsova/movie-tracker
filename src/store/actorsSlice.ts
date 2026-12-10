@@ -2,6 +2,7 @@ import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import {tmdbApi} from "../api/tmbd.ts";
 import type {ActorsState} from "../types/actor.types.ts";
 import type {MovieDetails} from "../types/detail.types.ts";
+import {DEFAULT_ERROR_MESSAGE} from "../constants/constants.ts";
 
 const initialState: ActorsState = {
     actors: [],
@@ -36,7 +37,7 @@ const actorsSlice = createSlice({
             })
             .addCase(fetchActors.rejected, (state, action) => {
                 state.loading = false;
-                state.error = action.error.message || 'Помилка завантаження';
+                state.error = action.error.message || DEFAULT_ERROR_MESSAGE;
             })
             .addCase(fetchActors.pending, (state) => {
                 state.actors = [];

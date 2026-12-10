@@ -2,6 +2,7 @@ import {createAsyncThunk, createSlice} from "@reduxjs/toolkit";
 import {tmdbApi} from "../api/tmbd.ts";
 import {getFeedbackKey, mapDetailsToStore} from "../components/utils/utils.ts";
 import type {MovieDetails} from "../types/detail.types.ts";
+import {DEFAULT_ERROR_MESSAGE} from "../constants/constants.ts";
 
 const initialState: MovieDetails = {
     isOpen: false,
@@ -72,7 +73,7 @@ const detailsSlice = createSlice({
             })
             .addCase(fetchMovieDetails.rejected, (state, action) => {
                 state.loading = false;
-                state.error = action.error.message || 'Помилка завантаження';
+                state.error = action.error.message || DEFAULT_ERROR_MESSAGE;
             })
             .addCase(fetchMovieDetails.pending, (state) => {
                 state.details = null;

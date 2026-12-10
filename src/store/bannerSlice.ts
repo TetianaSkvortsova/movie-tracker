@@ -4,6 +4,7 @@ import type {BannerState} from "../types/banner.types.ts";
 import {mapBannerMoviesToStore} from "../components/utils/utils.ts";
 import type {GenreState} from "../types/genre.types.ts";
 import type {RootState} from "./store.ts";
+import {DEFAULT_ERROR_MESSAGE} from "../constants/constants.ts";
 
 const initialBannerState: BannerState = {
     bannerMovies: [],
@@ -42,7 +43,7 @@ const bannerMoviesSlice = createSlice({
             })
             .addCase(fetchWeeklyTrends.rejected, (state, action) => {
                 state.loading = false;
-                state.error = action.error.message || 'Помилка завантаження';
+                state.error = action.error.message || DEFAULT_ERROR_MESSAGE;
             });
     },
 });

@@ -3,6 +3,7 @@ import {tmdbApi} from "../api/tmbd.ts";
 import type {GenreState} from "../types/genre.types.ts";
 import {mapMovieToStore} from "../components/utils/utils.ts";
 import type {MoviesState} from "../types/movie.types.ts";
+import {DEFAULT_ERROR_MESSAGE} from "../constants/constants.ts";
 
 const initialState: MoviesState = {
     movies: [],
@@ -85,7 +86,7 @@ const moviesSlice = createSlice({
             })
             .addCase(fetchMovies.rejected, (state, action) => {
                 state.loading = false;
-                state.error = action.error.message || 'Помилка завантаження';
+                state.error = action.error.message || DEFAULT_ERROR_MESSAGE;
             })
             .addCase(fetchMovies.fulfilled, (state, action) => {
                 state.loading = false;
@@ -101,7 +102,7 @@ const moviesSlice = createSlice({
             })
             .addCase(searchMovies.rejected, (state, action) => {
                 state.searchMovieLoading = false;
-                state.searchMovieError = action.error.message || 'Помилка завантаження';
+                state.searchMovieError = action.error.message || DEFAULT_ERROR_MESSAGE;
             })
             .addCase(searchMovies.fulfilled, (state, action) => {
                 state.totalResults = action.payload.totalResults;
