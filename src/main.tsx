@@ -5,7 +5,7 @@ import {theme, ConfigProvider, App as AntdApp} from 'antd';
 import {APP_COLORS} from "./theme/colors.ts";
 import {Provider} from "react-redux";
 import {store} from "./store/store.ts";
-import {BrowserRouter} from "react-router";
+import {HashRouter} from "react-router";
 
 createRoot(document.getElementById('root')!).render(
     <ConfigProvider
@@ -23,11 +23,11 @@ createRoot(document.getElementById('root')!).render(
         }}
     >
         <Provider store={store}>
-            <BrowserRouter basename={'/movie-tracker/'}>
+            <HashRouter basename={'/movie-tracker/'}>
                 <AntdApp>
                     <App/>
                 </AntdApp>
-            </BrowserRouter>
+            </HashRouter>
         </Provider>
     </ConfigProvider>
 )
