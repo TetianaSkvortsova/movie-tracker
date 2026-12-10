@@ -24,7 +24,7 @@ export const MoviesGrid = () => {
     };
 
     const handleSetPage = ({pageNum, isLoadMore}: { pageNum: number; isLoadMore: boolean }) => {
-        if (searchQuery === '') {
+        if (!searchQuery.trim() && pageNum <= TMDB_PAGE_AMOUNT) {
             dispatch(fetchMovies({pageNum, isLoadMore}));
         } else {
             dispatch(searchMovies({searchQuery, pageNum, isLoadMore}));
