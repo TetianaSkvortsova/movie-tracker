@@ -7,5 +7,5 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
-  base: '/TetianaSkvortsova/', // для GitHub Pages
+  base: '/movie-tracker/',
 })

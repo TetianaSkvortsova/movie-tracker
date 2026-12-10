@@ -23,7 +23,7 @@ createRoot(document.getElementById('root')!).render(
         }}
     >
         <Provider store={store}>
-            <BrowserRouter basename={'/TetianaSkvortsova/'}>
+            <BrowserRouter basename={'/movie-tracker/'}>
                 <AntdApp>
                     <App/>
                 </AntdApp>
