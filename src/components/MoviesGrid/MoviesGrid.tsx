@@ -45,7 +45,7 @@ export const MoviesGrid = () => {
     return (
         <div>
             <div className="flex items-center justify-between mb-4">
-                <Title level={4} className="!text-white !m-0 flex items-center gap-2">
+                <Title level={4} className="text-white! m-0! flex items-center gap-2">
                     <Film className="w-5 h-5 text-red-500"/>
                     <span>Каталог фільмів ({totalResults})</span>
                 </Title>

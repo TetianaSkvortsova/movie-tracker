@@ -20,7 +20,7 @@ export const MovieDetails = () => {
 
     useEffect(() => {
         dispatch(getUserFeedback(movieId));
-    }, [movieId]);
+    }, [dispatch, movieId]);
 
     const savedMovie = useAppSelector((state) => {
         return state.userLists.userLists.find((movie) => movie.id === movieId)

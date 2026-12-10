@@ -1,6 +1,6 @@
 import {createSlice} from "@reduxjs/toolkit";
-import {tmdbApi} from "../api/tmbd.ts";
-import type {ActorsState} from "../types/actor.types.ts";
+import {IMG_BASE_URL, tmdbApi} from "../api/tmbd.ts";
+import type { ActorsState, ActorApiResponse} from "../types/actor.types.ts";
 import {DEFAULT_ERROR_MESSAGE} from "../constants/constants.ts";
 import {createAppAsyncThunk} from "./hooks.ts";
 
@@ -28,10 +28,10 @@ const actorsSlice = createSlice({
         builder
             .addCase(fetchActors.fulfilled, (state, action) => {
                 state.loading = false;
-                state.actors = action.payload.map((actor: Record<string, any>) => ({
+                state.actors = action.payload.map((actor: ActorApiResponse) => ({
                     id: actor.id,
                     name: actor.name,
-                    avatarPath: actor.profile_path ? `https://image.tmdb.org/t/p/w500${actor.profile_path}` : '',
+                    avatarPath: actor.profile_path ? IMG_BASE_URL + actor.profile_path : '',
                     character: actor.character,
                 }));
             })
