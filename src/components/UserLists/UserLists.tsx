@@ -17,8 +17,6 @@ export const UserLists = () => {
         {key: 'favorites', icon: <Heart className="w-4 h-4 text-red-500"/>, label: 'Улюблене', empty: 'Список улюбленого порожній', movies: favorites, Card: FavoriteCard},
     ];
 
-
-
     return (
         <div>
             <Tabs

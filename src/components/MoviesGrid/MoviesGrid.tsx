@@ -6,6 +6,7 @@ import {TrailerModal} from "../TrailerModal/TrailerModal.tsx";
 import {fetchMovies, searchMovies} from "../../store/moviesSlice.ts";
 import {MovieCard} from "../MovieCard/MovieCard.tsx";
 import {selectFilteredAndSortedMovies} from "../../store/selectors/moviesSelectors.ts";
+import {MOVIES_AMOUNT, TMDB_PAGE_AMOUNT, TMDB_PAGE_SIZE} from "../../constants/constants.ts";
 
 const {Title} = Typography;
 
@@ -15,6 +16,7 @@ export const MoviesGrid = () => {
     const {loading, error, page, totalResults, searchQuery} = useAppSelector((state) => state.movies);
     const [selectedMovieId, setSelectedMovieId] = useState<number | null>(null);
     const [isTrailerOpen, setIsTrailerOpen] = useState<boolean>(false);
+    const pages = totalResults > TMDB_PAGE_AMOUNT/TMDB_PAGE_SIZE ? MOVIES_AMOUNT : totalResults;
 
     const handleOpenTrailer = (movieId: number) => {
         setSelectedMovieId(movieId);
@@ -68,8 +70,8 @@ export const MoviesGrid = () => {
                     <Pagination
                         current={page}
                         onChange={(pageNum) => handleSetPage({pageNum, isLoadMore: false})}
-                        total={totalResults}
-                        pageSize={20}
+                        total={pages}
+                        pageSize={TMDB_PAGE_SIZE}
                         showSizeChanger={false}
                     />
                 </div>
