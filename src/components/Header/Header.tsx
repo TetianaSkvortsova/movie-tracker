@@ -2,7 +2,7 @@ import {Badge, Input, Layout, Menu} from "antd";
 import {SearchOutlined} from "@ant-design/icons";
 import {useAppDispatch, useAppSelector} from "../../store/hooks.ts";
 import {fetchMovies, searchMovies, setSearchQuery} from "../../store/moviesSlice.ts";
-import {NavLink, useLocation} from "react-router";
+import {NavLink, useLocation, useNavigate} from "react-router";
 import {Bookmark} from "lucide-react";
 
 const {Header} = Layout;
@@ -14,6 +14,7 @@ const menuConfig = [
 export const AppHeader = () => {
     const dispatch = useAppDispatch();
     const {pathname} = useLocation();
+    const navigate = useNavigate();
     const handleSearch = (value: string) => {
         if (value.trim() === '') {
             dispatch(setSearchQuery(''));
@@ -21,6 +22,9 @@ export const AppHeader = () => {
         } else {
             dispatch(setSearchQuery(value));
             dispatch(searchMovies({pageNum: 1, searchQuery: value}));
+        }
+        if (pathname !== '/') {
+            navigate('/');
         }
     };
 
